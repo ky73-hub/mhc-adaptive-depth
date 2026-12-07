@@ -1,0 +1,24 @@
+# Second fallback (user decision 2026-12-07): pilot_fb.yaml (train hops 1-5) plus the per-hop
+# auxiliary loss: the i-th STEP position also predicts the entity after i hops (training only).
+# Evaluation is unchanged and answer-only (id 2-5, near 6-8, far 9-12). Use for A, B, C and D and
+# every seed, e.g.  CONFIG=configs/pilot_aux.yaml OUT=runs_aux SEED=0 PENALTY=0.05 bash scripts/run_2x2.sh
+task:
+  num_entities: 64
+  num_links: 16
+  max_hops: 12
+  splits: {id: [2, 5], near: [6, 8], far: [9, 12]}
+model:
+  d_model: 256
+  n_layers: 8
+  n_heads: 8
+  mlp_ratio: 4
+  n_streams: 4
+train:
+  steps: 20000
+  batch_size: 256
+  lr: 0.0005
+  warmup_steps: 500
+  train_hops: [1, 2, 3, 4, 5]
+  aux_weight: 1.0
+  eval_every: 1000
+  eval_examples_per_hop: 512

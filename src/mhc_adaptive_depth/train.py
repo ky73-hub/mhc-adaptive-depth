@@ -26,7 +26,7 @@ import torch
 import torch.nn.functional as F
 
 from .config import config_from_dict, config_to_dict, load_config
-from .data import generate_batch, sample_hops, split_hops
+from .data import generate_batch, sample_hops, split_hops, step_positions
 from .evaluate import evaluate
 from .model import AdaptiveDepthTransformer, count_params, load_backbone
 from .utils import backend_name, get_device, set_seed
@@ -128,22 +128,32 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     train_mode = "full" if t.stage == "backbone" else t.gate_mode
+    use_aux = t.aux_weight > 0
+    aux_pos = step_positions(cfg.task).to(device)
+    slot = torch.arange(cfg.task.max_hops)
     eval_hops = sorted({k for s in cfg.task.splits for k in split_hops(cfg.task, s)})
     t0 = time.time() - (resumed.get("elapsed_s", 0.0) if resumed else 0.0)
     model.train()
     for step in range(start_step, t.steps):
         for g in opt.param_groups:
             g["lr"] = lr_at(step, cfg)
-        x, y = generate_batch(cfg.task, sample_hops(t.train_hops, t.batch_size, gen), gen)
+        hops = sample_hops(t.train_hops, t.batch_size, gen)
+        x, y, *path = generate_batch(cfg.task, hops, gen, return_path=use_aux)
         x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
         log_now = step % t.log_every == 0 or step == t.steps - 1
         model.set_diagnostics(log_now)
         with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=use_amp):
-            o = model(x, gate_mode=train_mode)
+            o = model(x, gate_mode=train_mode, aux_positions=aux_pos if use_aux else None)
         diag = model.pop_diagnostics() if log_now else {}
         ce = F.cross_entropy(o.logits.float(), y)
         exec_rate = o.gate_probs.mean() if o.gate_probs is not None else torch.tensor(1.0)
         loss = ce + t.compute_penalty * exec_rate if o.gate_probs is not None else ce
+        if use_aux:  # entity after i hops at the i-th STEP, for i = 1..k
+            target = path[0].to(device)
+            mask = (slot[None, :] < hops[:, None]).float().to(device)
+            aux_ce = F.cross_entropy(o.aux_logits.float().flatten(0, 1), target.flatten(), reduction="none")
+            aux_loss = ((aux_ce.view_as(mask) * mask).sum(1) / mask.sum(1)).mean()
+            loss = loss + t.aux_weight * aux_loss
 
         opt.zero_grad(set_to_none=True)
         scaler.scale(loss).backward()
@@ -156,6 +166,8 @@ def main(argv: list[str] | None = None) -> None:
             acc = (o.logits.argmax(-1) == y).float().mean().item()
             rec = {"step": step, "loss": ce.item(), "acc": acc, "exec_rate": exec_rate.item(),
                    "lr": opt.param_groups[0]["lr"], "elapsed_s": round(time.time() - t0, 1)}
+            if use_aux:
+                rec["aux_loss"] = aux_loss.item()
             if o.gate_probs is not None:
                 diag["gate_prob"] = o.gate_probs.detach().float().mean(dim=0).tolist()
             line = " ".join(f"{k}={v:.4g}" if isinstance(v, float) else f"{k}={v}" for k, v in rec.items())

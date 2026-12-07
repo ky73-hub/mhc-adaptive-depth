@@ -61,6 +61,7 @@ class ModelOutput:
     logits: torch.Tensor  # [B, V], answer prediction at the final position
     gate_probs: torch.Tensor | None  # [B, L] router probabilities; None if no router ran
     executed: torch.Tensor  # [B, L] 1.0 where the block's F was actually computed
+    aux_logits: torch.Tensor | None = None  # [B, P, V] at aux_positions (training-only auxiliary readout)
 
 
 def _fp32(device_type: str):
@@ -355,11 +356,14 @@ class AdaptiveDepthTransformer(nn.Module):
         fixed_mask=None,
         random_p: float = 0.5,
         generator: torch.Generator | None = None,
+        aux_positions: torch.Tensor | None = None,
     ) -> ModelOutput:
         """Predict the answer token from the final position.
 
         gate_mode: full (no skipping, no router) | soft | ste | hard (learned router)
                    | fixed (``fixed_mask[i]`` truthy = execute block i) | random (execute w.p. random_p)
+        aux_positions: also return logits at these token positions (``aux_logits``), with the same
+                   final norm and head; used for the per-hop auxiliary loss during training only.
         """
         if gate_mode not in GATE_MODES:
             raise ValueError(f"gate_mode must be one of {GATE_MODES}")
@@ -386,10 +390,12 @@ class AdaptiveDepthTransformer(nn.Module):
 
         final = state.sum(dim=2) if self.is_mhc else state
         logits = self.head(self.ln_f(final[:, -1]))
+        aux_logits = None if aux_positions is None else self.head(self.ln_f(final[:, aux_positions]))
         return ModelOutput(
             logits=logits,
             gate_probs=torch.stack(probs, dim=1) if probs else None,
             executed=torch.stack(executed, dim=1),
+            aux_logits=aux_logits,
         )
 
     def set_diagnostics(self, on: bool) -> None:

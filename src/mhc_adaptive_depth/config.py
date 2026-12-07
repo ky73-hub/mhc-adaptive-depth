@@ -26,6 +26,9 @@ class TrainConfig:
     seed: int = 0
     device: str = "auto"
     train_hops: list = field(default_factory=lambda: [2, 3, 4, 5])
+    # Per-hop auxiliary loss (training only): the i-th STEP position also predicts the entity reached
+    # after i hops; cross-entropy averaged over each example's k STEP positions, times aux_weight.
+    aux_weight: float = 0.0
     # Router stage
     compute_penalty: float = 0.0  # lambda * expected fraction of executed blocks
     gate_mode: str = "soft"  # "soft" | "ste" (hard forward, straight-through gradient)

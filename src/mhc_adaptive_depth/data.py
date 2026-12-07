@@ -57,10 +57,24 @@ def split_hops(task: TaskConfig, split: str) -> list[int]:
     return list(range(lo, hi + 1))
 
 
+def step_positions(task: TaskConfig) -> torch.Tensor:
+    """Token positions of the hop slots: the i-th STEP (i = 1..max_hops) sits at index ``[i - 1]``."""
+    first = 1 + 3 * task.num_links + 2  # after BOS, the links, QUERY and the start entity
+    return torch.arange(first, first + task.max_hops)
+
+
 def generate_batch(
-    task: TaskConfig, hops: torch.Tensor | list[int], generator: torch.Generator | None = None
-) -> tuple[torch.Tensor, torch.Tensor]:
-    """Return ``(tokens [B, T], answers [B])`` on the CPU for the given hop counts."""
+    task: TaskConfig,
+    hops: torch.Tensor | list[int],
+    generator: torch.Generator | None = None,
+    return_path: bool = False,
+):
+    """Return ``(tokens [B, T], answers [B])`` on the CPU for the given hop counts.
+
+    With ``return_path`` also return ``path [B, max_hops]``: the entity reached after
+    1, 2, ..., max_hops hops (``path[:, k - 1]`` is the answer for k hops). Used only as an
+    auxiliary training target; it draws no extra random numbers, so tokens are unchanged.
+    """
     hops = torch.as_tensor(hops, dtype=torch.long).flatten()
     if (hops < 1).any() or (hops > task.max_hops).any():
         raise ValueError(f"hops must lie in [1, {task.max_hops}]")
@@ -86,6 +100,10 @@ def generate_batch(
         return torch.full((B, 1), tok, dtype=torch.long)
 
     tokens = torch.cat([col(BOS), links, col(QUERY), start, steps, col(ANS)], dim=1)
+    if return_path:
+        offsets = start_pos[:, None] + torch.arange(1, task.max_hops + 1)[None, :]
+        path = cycle.gather(1, offsets % L) + NUM_SPECIAL
+        return tokens, answer, path
     return tokens, answer
 
 
