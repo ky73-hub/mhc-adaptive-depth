@@ -79,7 +79,8 @@ def main(argv: list[str] | None = None) -> None:
     resumed = None
     if args.resume and (out / "ckpt.pt").exists():
         resumed = torch.load(out / "ckpt.pt", map_location="cpu", weights_only=False)
-        if resumed["config"] != config_to_dict(cfg):
+        # Compare after filling in defaults, so a checkpoint from before a new config key still resumes.
+        if config_to_dict(config_from_dict(resumed["config"])) != config_to_dict(cfg):
             raise SystemExit(f"--resume: {out / 'ckpt.pt'} was trained with a different config")
         if resumed["step"] >= t.steps:
             print(f"{out}: already finished ({resumed['step']} steps), nothing to do")

@@ -68,3 +68,16 @@ def test_resume_without_checkpoint_starts_fresh_and_resets_log(tmp_path):
     train.main(["--out", str(out), "--resume", *COMMON])
     steps = [json.loads(l)["step"] for l in (out / "log.jsonl").read_text().splitlines()]
     assert 99 not in steps and torch.load(out / "ckpt.pt", weights_only=False)["step"] == 6
+
+
+def test_resume_accepts_checkpoint_missing_a_newer_config_key(tmp_path):
+    out = tmp_path / "run"
+    with pytest.MonkeyPatch.context() as m:
+        crash_after_first_checkpoint(m)
+        with pytest.raises(Crash):
+            train.main(["--out", str(out), *COMMON])
+    ckpt = torch.load(out / "ckpt.pt", weights_only=False)
+    del ckpt["config"]["train"]["eval_seed"]  # as if written before this key existed (default value)
+    torch.save(ckpt, out / "ckpt.pt")
+    train.main(["--out", str(out), "--resume", *COMMON])
+    assert torch.load(out / "ckpt.pt", weights_only=False)["step"] == 6
