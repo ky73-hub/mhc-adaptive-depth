@@ -34,7 +34,8 @@ src/mhc_adaptive_depth/
   evaluate.py  accuracy by hop count, executed blocks, FLOPs, latency per gate setting
   analyze.py   tables, accuracy-vs-FLOPs plots, loss vs. own backbone and 2x2 contrast
 configs/       smoke.yaml (CPU, seconds), pilot.yaml (GPU)
-scripts/       check_env.py (GPU check), run_2x2.sh (one seed of A–D), plot_logs.py (training curves, diagnostics)
+scripts/       check_env.py (GPU check), run_2x2.sh (one seed of A–D), eval_2x2.sh (all evaluations for one seed),
+               plot_logs.py (training curves, diagnostics)
 tests/         pytest suite
 ```
 
