@@ -4,8 +4,9 @@
     python scripts/plot_logs.py runs/D --diag --out results/D_diag.png
 
 Curves figure: smoothed training loss, then held-out accuracy per split (id, near, far).
---diag figure (one row per run): Sinkhorn max row-sum error, H_res diagonal mass and mean
-router probability per layer over training, layers shaded light (first) to dark (last).
+--diag figure (one row per run): Sinkhorn max row-sum error, H_res diagonal mass, stream spread,
+read-weight spread and mean router probability per layer over training, layers shaded light
+(first) to dark (last).
 """
 
 from __future__ import annotations
@@ -80,8 +81,9 @@ def plot_curves(runs: list[Path], out: Path, smooth_k: int, eval_mode: str) -> N
 
 def plot_diag(runs: list[Path], out: Path) -> None:
     keys = [("h_res_row_err_max", "Sinkhorn max |row sum − 1|"), ("h_res_diag_mass", "H_res diagonal mass"),
-            ("gate_prob", "mean router probability")]
-    fig, axes = plt.subplots(len(runs), 3, figsize=(15, 3.4 * len(runs)), squeeze=False)
+            ("stream_spread", "stream spread (0 = identical streams)"),
+            ("h_pre_spread", "read-weight spread across streams"), ("gate_prob", "mean router probability")]
+    fig, axes = plt.subplots(len(runs), len(keys), figsize=(5 * len(keys), 3.4 * len(runs)), squeeze=False)
     lo, hi = (np.array(matplotlib.colors.to_rgb(c)) for c in LAYER_RAMP)
     for row, run in zip(axes, runs):
         train, _ = read_log(run)

@@ -69,3 +69,9 @@ clear messages, and push to `origin main` once the tests pass.
   diagnostics on every `log_every` step under `"diag"` in `log.jsonl`: `h_res_row_err_max/mean`,
   `h_res_diag_mass` (trace(H_res)/n: 1 = identity, 1/n = uniform) and, for router runs, `gate_prob`
   (mean router probability). They are read-only (`model.set_diagnostics` / `pop_diagnostics`).
+- Stream symmetry: all mHC streams start as copies of the embedding and every static coefficient
+  (`b_pre`, `b_post`, `b_res`) is the same for each stream; only the input-dependent terms
+  (`alpha` = 0.01 at init) differ per stream. If the streams never separate, C is effectively A plus
+  overhead. Watch `stream_spread` (relative distance of each stream from the mean stream) and
+  `h_pre_spread` / `h_post_spread` (how differently streams are read and written) in the diagnostics.
+  Changing the initialization changes the mHC parameterization: propose it, don't just do it.

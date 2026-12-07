@@ -122,8 +122,9 @@ def main() -> None:
             line = " ".join(f"{k}={v:.4g}" if isinstance(v, float) else f"{k}={v}" for k, v in rec.items())
             if diag:
                 rec["diag"] = diag  # per-layer lists, see model.h_res_stats
+                shown = ("h_res_row_err_max", "h_res_diag_mass", "stream_spread", "gate_prob")
                 line += " | " + " ".join(f"{k}=[{' '.join(f'{v:.3g}' for v in vs)}]" for k, vs in diag.items()
-                                         if k != "h_res_row_err_mean")
+                                         if k in shown)
             log.write(json.dumps(rec) + "\n")
             log.flush()
             print(line, flush=True)

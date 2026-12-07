@@ -108,6 +108,17 @@ def h_res_stats(H: torch.Tensor) -> dict:
     }
 
 
+@torch.no_grad()
+def stream_spread(X: torch.Tensor) -> float:
+    """Mean over streams/tokens of ||X_i - mean_j X_j|| / ||mean_j X_j|| for X [B, T, n, d].
+
+    0 means every stream is identical, so mHC carries one effective stream.
+    """
+    X = X.detach().float()
+    m = X.mean(dim=2, keepdim=True)
+    return ((X - m).norm(dim=-1) / m.norm(dim=-1).clamp_min(1e-8)).mean().item()
+
+
 class CausalSelfAttention(nn.Module):
     def __init__(self, cfg: ModelConfig):
         super().__init__()
@@ -208,7 +219,7 @@ class MHCConnection(nn.Module):
         self.b_pre = nn.Parameter(torch.full((n,), math.log(1.0 / (n - 1))))  # sigmoid -> 1/n
         self.b_post = nn.Parameter(torch.zeros(n))  # 2 * sigmoid -> 1
         self.b_res = nn.Parameter(cfg.res_init_diag * torch.eye(n))  # Sinkhorn -> ~identity
-        self.stats: dict | None = None  # filled by h_res() while diagnostics are on (read-only)
+        self.stats: dict | None = None  # filled while diagnostics are on (read-only)
 
     def normalize(self, X: torch.Tensor) -> torch.Tensor:  # [B, T, n, d] -> fp32 [B, T, n*d]
         with _fp32(X.device.type):
@@ -219,7 +230,7 @@ class MHCConnection(nn.Module):
             logits = F.linear(xn, self.phi_res.weight.float()).unflatten(-1, (self.n, self.n))
             H = sinkhorn(self.alpha_res * logits + self.b_res, self.iters)
         if self.stats is not None:
-            self.stats = h_res_stats(H)
+            self.stats.update(h_res_stats(H))
         return H
 
     def mix(self, X: torch.Tensor, xn: torch.Tensor) -> torch.Tensor:
@@ -232,6 +243,9 @@ class MHCConnection(nn.Module):
         with _fp32(xn.device.type):
             h_pre = torch.sigmoid(self.alpha_pre * F.linear(xn, self.phi_pre.weight.float()) + self.b_pre)
             h_post = 2 * torch.sigmoid(self.alpha_post * F.linear(xn, self.phi_post.weight.float()) + self.b_post)
+        if self.stats is not None:  # how differently the streams are read and written
+            self.stats["h_pre_spread"] = h_pre.detach().std(dim=-1).mean().item()
+            self.stats["h_post_spread"] = h_post.detach().std(dim=-1).mean().item()
         return h_pre, h_post
 
 
@@ -296,6 +310,7 @@ class AdaptiveDepthTransformer(nn.Module):
         self.layers = nn.ModuleList(layer_cls(cfg) for _ in range(cfg.n_layers))
         self.routers = nn.ModuleList(Router(cfg) for _ in range(cfg.n_layers)) if cfg.gated else None
         self.ln_f = RMSNorm(cfg.d_model)
+        self._diagnostics = False
         self.head = nn.Linear(cfg.d_model, cfg.vocab_size, bias=False)
 
         self.apply(self._init_weights)
@@ -363,6 +378,8 @@ class AdaptiveDepthTransformer(nn.Module):
         for i, layer in enumerate(self.layers):
             z, sparse, p = self._gate(i, state, gate_mode, threshold, fixed_mask, random_p, generator)
             state = layer(state, z, sparse)
+            if self._diagnostics and self.is_mhc:
+                layer.conn.stats["stream_spread"] = stream_spread(state)
             if p is not None:
                 probs.append(p)
             executed.append((z > 0.5).float() if sparse else ones)
@@ -376,22 +393,29 @@ class AdaptiveDepthTransformer(nn.Module):
         )
 
     def set_diagnostics(self, on: bool) -> None:
-        """Record per-layer H_res statistics on the following forward passes (mHC only)."""
+        """Record per-layer mHC statistics on the following forward passes (mHC only)."""
+        self._diagnostics = on
         if self.is_mhc:
             for layer in self.layers:
                 layer.conn.stats = {} if on else None
 
     def pop_diagnostics(self) -> dict:
-        """Per-layer lists of the H_res statistics recorded by the last forward pass; turns recording off.
+        """Per-layer lists of the mHC statistics recorded by the last forward pass; turns recording off.
 
-        A layer whose H_res was not computed (identity skip path, every row skipped) reports NaN.
+        h_res_*: see h_res_stats. stream_spread: see stream_spread (layer output). h_pre_spread /
+        h_post_spread: std across streams of the read / write weights, averaged over tokens (0 when
+        every stream is read / written alike). A statistic a layer did not compute (identity skip
+        path, every row skipped) is NaN.
         """
         if not self.is_mhc:
+            self.set_diagnostics(False)
             return {}
         per_layer = [layer.conn.stats or {} for layer in self.layers]
         self.set_diagnostics(False)
-        keys = ("row_err_max", "row_err_mean", "diag_mass")
-        return {f"h_res_{k}": [s.get(k, float("nan")) for s in per_layer] for k in keys}
+        keys = ["h_res_row_err_max", "h_res_row_err_mean", "h_res_diag_mass",
+                "stream_spread", "h_pre_spread", "h_post_spread"]
+        return {k: [s.get(k.removeprefix("h_res_") if k.startswith("h_res_") else k, float("nan"))
+                    for s in per_layer] for k in keys}
 
 
 def load_backbone(model: AdaptiveDepthTransformer, state_dict: dict) -> None:
