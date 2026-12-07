@@ -76,6 +76,8 @@ python -m mhc_adaptive_depth.train --config configs/smoke.yaml --out runs/smoke_
 
 # One seed of the full 2x2 design
 SEED=0 PENALTY=0.05 bash scripts/run_2x2.sh
+# Resume a crashed run from its checkpoint (run_2x2.sh does this automatically via scripts/keep_running.sh)
+python -m mhc_adaptive_depth.train --config configs/pilot.yaml --out runs/C_mhc_s0 --resume --set model.arch=mhc
 
 # Accuracy-compute points
 python -m mhc_adaptive_depth.evaluate --ckpt runs/D_mhc_gated_s0_pen0.05/ckpt.pt --mode hard --thresholds 0.3 0.5 0.7 --out results/D_s0.json

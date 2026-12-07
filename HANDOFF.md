@@ -47,6 +47,15 @@ ln 16) and id accuracy was at chance (0.05–0.06), as on CPU. C (hops 2–5) wa
 chance) to free the GPU for the pre-approved fallback, `configs/pilot_fb.yaml` (train hops 1–5, eval splits
 unchanged), started as `runs_fb/A_standard_s0` while A keeps running in case its plateau breaks.
 If adopted, all fallback runs go under `runs_fb/` (`OUT=runs_fb CONFIG=configs/pilot_fb.yaml` for the scripts).
+Update: the hops 2–5 A was stopped at step 7150, still at chance (kept as
+`runs/A_standard_s0_stopped_hops2-5` for the slides); `runs_fb/C_mhc_s0` was started in its slot so that,
+if the fallback works, the slowest backbone is already under way.
+
+Crash safety (added while the user was away): `train.py --resume` continues a run from `ckpt.pt`
+(model, optimizer, loss scaler, data-stream RNG; tested to match an uninterrupted run), checkpoints
+are written atomically, and `scripts/keep_running.sh` restarts a crashed run from its checkpoint.
+`run_2x2.sh` uses it, so re-running the script also skips finished runs. **Before killing a run on
+purpose, kill its `keep_running.sh` wrapper first** (`pgrep -af keep_running`), or it restarts the run.
 
 ## Where things stand (end of WSL session)
 

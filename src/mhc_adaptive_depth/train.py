@@ -7,6 +7,10 @@ Stage 1, backbone (cells A and C):
 Stage 2, router (cells B and D), with the same adaptation procedure for both:
     python -m mhc_adaptive_depth.train --config configs/pilot.yaml --out runs/D --init-from runs/C/ckpt.pt \
         --set model.arch=mhc train.stage=router train.compute_penalty=0.05
+
+--resume continues an interrupted run from <out>/ckpt.pt (model, optimizer, loss scaler and
+data-stream state), so the result matches an uninterrupted run; a finished run is left alone.
+scripts/keep_running.sh uses it to restart a crashed job automatically.
 """
 
 from __future__ import annotations
@@ -14,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import time
 from pathlib import Path
 
@@ -48,13 +53,22 @@ def build_optimizer(model: AdaptiveDepthTransformer, cfg) -> torch.optim.Optimiz
     return torch.optim.AdamW(groups, lr=cfg.train.lr, betas=(0.9, 0.95))
 
 
-def main() -> None:
+def save_checkpoint(obj: dict, path: Path) -> None:
+    """Write atomically, so a crash during the write cannot leave a truncated checkpoint."""
+    tmp = path.with_name(path.name + ".tmp")
+    torch.save(obj, tmp)
+    os.replace(tmp, path)
+
+
+def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default=None)
     ap.add_argument("--out", required=True)
     ap.add_argument("--set", nargs="*", default=[], metavar="SECTION.KEY=VALUE")
     ap.add_argument("--init-from", default=None, help="backbone checkpoint (router stage)")
-    args = ap.parse_args()
+    ap.add_argument("--resume", action="store_true",
+                    help="continue from <out>/ckpt.pt if it exists (the config must match); exit if finished")
+    args = ap.parse_args(argv)
 
     cfg = load_config(args.config, args.set)
     t = cfg.train
@@ -62,6 +76,15 @@ def main() -> None:
         raise SystemExit("router stage needs --init-from <backbone ckpt>")
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    resumed = None
+    if args.resume and (out / "ckpt.pt").exists():
+        resumed = torch.load(out / "ckpt.pt", map_location="cpu", weights_only=False)
+        if resumed["config"] != config_to_dict(cfg):
+            raise SystemExit(f"--resume: {out / 'ckpt.pt'} was trained with a different config")
+        if resumed["step"] >= t.steps:
+            print(f"{out}: already finished ({resumed['step']} steps), nothing to do")
+            return
+    start_step = resumed["step"] if resumed else 0
     set_seed(t.seed)
     device = get_device(t.device)
     use_amp = t.amp and device.type == "cuda"
@@ -76,23 +99,38 @@ def main() -> None:
     model.to(device)
     opt = build_optimizer(model, cfg)
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
+    gen = torch.Generator().manual_seed(t.seed)
+    if resumed:
+        model.load_state_dict(resumed["model"])
+        if "optimizer" in resumed:
+            opt.load_state_dict(resumed["optimizer"])
+            scaler.load_state_dict(resumed["scaler"])
+            gen.set_state(resumed["data_rng"])
+            torch.set_rng_state(resumed["torch_rng"])
+        else:  # checkpoint written before --resume existed: weights only
+            print("warning: checkpoint has no optimizer/data state; restarting AdamW and the data stream")
+            gen.manual_seed(t.seed + 1_000_003 * start_step)
+        print(f"resuming {out} from step {start_step}")
 
     (out / "config.json").write_text(json.dumps(config_to_dict(cfg), indent=2))
     # Provenance: which backbone a router run adapted (used by analyze.py to pair B->A, D->C).
     (out / "meta.json").write_text(json.dumps({"init_from": args.init_from}, indent=2))
-    log = (out / "log.jsonl").open("a")
+    log_path = out / "log.jsonl"
+    if resumed and log_path.exists():  # drop records written after the checkpoint (they will be redone)
+        keep = [l for l in log_path.read_text().splitlines() if l.strip() and json.loads(l)["step"] < start_step]
+        log_path.write_text("".join(l + "\n" for l in keep))
+    log = log_path.open("a" if resumed else "w")
     print(
         f"device={device} backend={backend_name()} amp={use_amp} arch={cfg.model.arch} gated={cfg.model.gated} "
         f"params={count_params(model, include_routers=False):,} (+routers "
         f"{count_params(model) - count_params(model, include_routers=False):,})"
     )
 
-    gen = torch.Generator().manual_seed(t.seed)
     train_mode = "full" if t.stage == "backbone" else t.gate_mode
     eval_hops = sorted({k for s in cfg.task.splits for k in split_hops(cfg.task, s)})
-    t0 = time.time()
+    t0 = time.time() - (resumed.get("elapsed_s", 0.0) if resumed else 0.0)
     model.train()
-    for step in range(t.steps):
+    for step in range(start_step, t.steps):
         for g in opt.param_groups:
             g["lr"] = lr_at(step, cfg)
         x, y = generate_batch(cfg.task, sample_hops(t.train_hops, t.batch_size, gen), gen)
@@ -138,8 +176,11 @@ def main() -> None:
                 log.flush()
                 print(f"  eval {kw['gate_mode']}: " + " ".join(f"{k}={v:.3f}" for k, v in r["splits"].items())
                       + f" exec={r['exec_frac']:.3f} flops_frac={r['flops_frac']:.3f}")
-            torch.save({"model": model.state_dict(), "config": config_to_dict(cfg), "step": step + 1,
-                        "init_from": args.init_from}, out / "ckpt.pt")
+            save_checkpoint({"model": model.state_dict(), "config": config_to_dict(cfg), "step": step + 1,
+                             "init_from": args.init_from, "optimizer": opt.state_dict(),
+                             "scaler": scaler.state_dict(), "data_rng": gen.get_state(),
+                             "torch_rng": torch.get_rng_state(), "elapsed_s": time.time() - t0},
+                            out / "ckpt.pt")
     log.close()
 
 

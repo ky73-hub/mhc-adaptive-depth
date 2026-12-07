@@ -14,7 +14,9 @@ ROUTER_LR=${ROUTER_LR:-0.0003}
 OUT=${OUT:-runs}
 SKIP_BACKBONES=${SKIP_BACKBONES:-0}
 
-train() { python -m mhc_adaptive_depth.train --config "$CONFIG" "$@"; }
+# Each run restarts from its last checkpoint if it crashes, and re-running this script skips
+# finished runs (see scripts/keep_running.sh and train.py --resume).
+train() { bash scripts/keep_running.sh --retries 3 -- --config "$CONFIG" "$@"; }
 router_args=(train.stage=router "train.compute_penalty=$PENALTY" "train.steps=$ROUTER_STEPS" "train.lr=$ROUTER_LR" "train.seed=$SEED")
 
 if [ "$SKIP_BACKBONES" = 1 ]; then
