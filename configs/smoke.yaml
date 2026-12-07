@@ -1,0 +1,17 @@
+# Seconds on a CPU: checks that the pipeline runs end to end, not that anything is learned.
+task:
+  num_entities: 32
+  num_links: 16
+  max_hops: 12
+model:
+  d_model: 64
+  n_layers: 4
+  n_heads: 4
+  n_streams: 4
+train:
+  steps: 40
+  batch_size: 32
+  warmup_steps: 5
+  log_every: 10
+  eval_every: 40
+  eval_examples_per_hop: 32

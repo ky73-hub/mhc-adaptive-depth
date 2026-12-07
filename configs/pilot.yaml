@@ -1,0 +1,21 @@
+# Pilot (GPU): does the full-compute baseline learn 2-5 hops, and do 6-12 hops stay hard?
+# Tune model size, steps and hop ranges here before running the 2x2 sweep.
+task:
+  num_entities: 64
+  num_links: 16
+  max_hops: 12
+  splits: {id: [2, 5], near: [6, 8], far: [9, 12]}
+model:
+  d_model: 256
+  n_layers: 8
+  n_heads: 8
+  mlp_ratio: 4
+  n_streams: 4
+train:
+  steps: 20000
+  batch_size: 256
+  lr: 0.0005
+  warmup_steps: 500
+  train_hops: [2, 3, 4, 5]
+  eval_every: 1000
+  eval_examples_per_hop: 512
