@@ -200,6 +200,12 @@ For the slides, copy final figures into `docs/figures/` (tracked) since `results
   and C and for every seed, and say so on the slides. Pre-approved; no need to ask again. Note that
   1-hop alone did not learn on CPU in 1,500 steps either, so this is not guaranteed to work; if it
   fails too, go back to the user (shrinking the task, e.g. num_links 8, was *not* approved).
+- **Second fallback (decided 2026-12-07 evening): per-hop auxiliary loss.** If the 1–5 hop
+  fallback (`runs_fb/A_standard_s0`) is still at chance on id by about step 10k, add intermediate
+  supervision during training: the i-th STEP position also predicts the entity reached after i hops
+  (cross-entropy, averaged over the k STEP positions, added to the answer loss). Keep train hops 1–5.
+  Evaluation stays answer-only and unchanged; the router input never contains targets. Same setting
+  for A–D and every seed; one line on the slides. Not built ahead of time: implement only if needed.
 - **Budget axis: FLOP fraction of each model's own full-compute backbone** for the main result
   (`analyze.py` default, `--x frac`). Show absolute FLOPs (`--x mflops`) as a robustness check.
   At pilot size mHC's full compute is 3.9% above standard's (854 vs. 822 MFLOPs per example).
