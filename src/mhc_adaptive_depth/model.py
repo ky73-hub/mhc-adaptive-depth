@@ -91,6 +91,23 @@ def sinkhorn(logits: torch.Tensor, iters: int) -> torch.Tensor:
     return log_p.exp()
 
 
+@torch.no_grad()
+def h_res_stats(H: torch.Tensor) -> dict:
+    """Diagnostics of a batch of mixing matrices H [..., n, n] (no effect on the forward pass).
+
+    row_err_*: |row sum - 1| (Sinkhorn ends with the column step, so columns are exact and
+    rows carry the residual error). diag_mass: mean of trace(H)/n, 1.0 for the identity and
+    1/n for uniform mixing.
+    """
+    H = H.detach().float()
+    row_err = (H.sum(dim=-1) - 1).abs()
+    return {
+        "row_err_max": row_err.max().item(),
+        "row_err_mean": row_err.mean().item(),
+        "diag_mass": H.diagonal(dim1=-2, dim2=-1).mean().item(),
+    }
+
+
 class CausalSelfAttention(nn.Module):
     def __init__(self, cfg: ModelConfig):
         super().__init__()
@@ -191,6 +208,7 @@ class MHCConnection(nn.Module):
         self.b_pre = nn.Parameter(torch.full((n,), math.log(1.0 / (n - 1))))  # sigmoid -> 1/n
         self.b_post = nn.Parameter(torch.zeros(n))  # 2 * sigmoid -> 1
         self.b_res = nn.Parameter(cfg.res_init_diag * torch.eye(n))  # Sinkhorn -> ~identity
+        self.stats: dict | None = None  # filled by h_res() while diagnostics are on (read-only)
 
     def normalize(self, X: torch.Tensor) -> torch.Tensor:  # [B, T, n, d] -> fp32 [B, T, n*d]
         with _fp32(X.device.type):
@@ -199,7 +217,10 @@ class MHCConnection(nn.Module):
     def h_res(self, xn: torch.Tensor) -> torch.Tensor:
         with _fp32(xn.device.type):
             logits = F.linear(xn, self.phi_res.weight.float()).unflatten(-1, (self.n, self.n))
-            return sinkhorn(self.alpha_res * logits + self.b_res, self.iters)
+            H = sinkhorn(self.alpha_res * logits + self.b_res, self.iters)
+        if self.stats is not None:
+            self.stats = h_res_stats(H)
+        return H
 
     def mix(self, X: torch.Tensor, xn: torch.Tensor) -> torch.Tensor:
         """R(X): constrained residual mixing among the streams."""
@@ -353,6 +374,24 @@ class AdaptiveDepthTransformer(nn.Module):
             gate_probs=torch.stack(probs, dim=1) if probs else None,
             executed=torch.stack(executed, dim=1),
         )
+
+    def set_diagnostics(self, on: bool) -> None:
+        """Record per-layer H_res statistics on the following forward passes (mHC only)."""
+        if self.is_mhc:
+            for layer in self.layers:
+                layer.conn.stats = {} if on else None
+
+    def pop_diagnostics(self) -> dict:
+        """Per-layer lists of the H_res statistics recorded by the last forward pass; turns recording off.
+
+        A layer whose H_res was not computed (identity skip path, every row skipped) reports NaN.
+        """
+        if not self.is_mhc:
+            return {}
+        per_layer = [layer.conn.stats or {} for layer in self.layers]
+        self.set_diagnostics(False)
+        keys = ("row_err_max", "row_err_mean", "diag_mass")
+        return {f"h_res_{k}": [s.get(k, float("nan")) for s in per_layer] for k in keys}
 
 
 def load_backbone(model: AdaptiveDepthTransformer, state_dict: dict) -> None:

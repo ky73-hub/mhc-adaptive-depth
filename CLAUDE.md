@@ -65,4 +65,7 @@ clear messages, and push to `origin main` once the tests pass.
 ## Known issues
 
 - Sinkhorn with sharp logits converges slowly at `sinkhorn_iters=20`: row sums can be off by about
-  0.03 (columns are exact because the column step runs last).
+  0.03 (columns are exact because the column step runs last). Training logs per-layer
+  diagnostics on every `log_every` step under `"diag"` in `log.jsonl`: `h_res_row_err_max/mean`,
+  `h_res_diag_mass` (trace(H_res)/n: 1 = identity, 1/n = uniform) and, for router runs, `gate_prob`
+  (mean router probability). They are read-only (`model.set_diagnostics` / `pop_diagnostics`).

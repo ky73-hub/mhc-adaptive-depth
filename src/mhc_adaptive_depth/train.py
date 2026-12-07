@@ -97,8 +97,11 @@ def main() -> None:
             g["lr"] = lr_at(step, cfg)
         x, y = generate_batch(cfg.task, sample_hops(t.train_hops, t.batch_size, gen), gen)
         x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
+        log_now = step % t.log_every == 0 or step == t.steps - 1
+        model.set_diagnostics(log_now)
         with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=use_amp):
             o = model(x, gate_mode=train_mode)
+        diag = model.pop_diagnostics() if log_now else {}
         ce = F.cross_entropy(o.logits.float(), y)
         exec_rate = o.gate_probs.mean() if o.gate_probs is not None else torch.tensor(1.0)
         loss = ce + t.compute_penalty * exec_rate if o.gate_probs is not None else ce
@@ -110,13 +113,20 @@ def main() -> None:
         scaler.step(opt)
         scaler.update()
 
-        if step % t.log_every == 0 or step == t.steps - 1:
+        if log_now:
             acc = (o.logits.argmax(-1) == y).float().mean().item()
             rec = {"step": step, "loss": ce.item(), "acc": acc, "exec_rate": exec_rate.item(),
                    "lr": opt.param_groups[0]["lr"], "elapsed_s": round(time.time() - t0, 1)}
+            if o.gate_probs is not None:
+                diag["gate_prob"] = o.gate_probs.detach().float().mean(dim=0).tolist()
+            line = " ".join(f"{k}={v:.4g}" if isinstance(v, float) else f"{k}={v}" for k, v in rec.items())
+            if diag:
+                rec["diag"] = diag  # per-layer lists, see model.h_res_stats
+                line += " | " + " ".join(f"{k}=[{' '.join(f'{v:.3g}' for v in vs)}]" for k, vs in diag.items()
+                                         if k != "h_res_row_err_mean")
             log.write(json.dumps(rec) + "\n")
             log.flush()
-            print(" ".join(f"{k}={v:.4g}" if isinstance(v, float) else f"{k}={v}" for k, v in rec.items()))
+            print(line, flush=True)
 
         if (step + 1) % t.eval_every == 0 or step == t.steps - 1:
             modes = [{"gate_mode": "full"}] if t.stage == "backbone" else [

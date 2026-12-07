@@ -87,7 +87,8 @@ python -m mhc_adaptive_depth.analyze results/*.json --out results/analysis --bud
 ```
 
 Each run writes `config.json`, `meta.json` (which backbone a router run started from), `log.jsonl`
-(training and periodic evaluation) and `ckpt.pt`.
+(training, periodic evaluation and per-layer diagnostics: Sinkhorn row-sum error and diagonal mass
+of H_res for mHC, mean router probability for router runs) and `ckpt.pt`.
 Evaluation reports accuracy per hop and per split (`id`, `near`, `far`), the executed-block
 fraction, per-layer execution frequency, FLOPs (absolute and relative to the full-compute
 backbone) and measured latency.
