@@ -23,11 +23,19 @@ def batch(cfg, n=8):
 
 def test_sinkhorn_is_doubly_stochastic():
     torch.manual_seed(0)
-    H = sinkhorn(torch.randn(5, 4, 4) * 3, iters=30)
+    logits = torch.randn(64, 4, 4)
+    H = sinkhorn(logits, iters=20)
     assert (H >= 0).all()
     # Finite Sinkhorn iterations: columns are exact (normalized last), rows approximate.
-    assert torch.allclose(H.sum(-2), torch.ones(5, 4), atol=1e-5)
-    assert torch.allclose(H.sum(-1), torch.ones(5, 4), atol=2e-3)
+    assert torch.allclose(H.sum(-2), torch.ones(64, 4), atol=1e-5)
+    assert torch.allclose(H.sum(-1), torch.ones(64, 4), atol=1e-3)
+
+
+def test_sinkhorn_row_error_shrinks_with_iterations():
+    torch.manual_seed(0)
+    logits = torch.randn(256, 4, 4) * 3  # peaked logits converge slowly
+    err = [(sinkhorn(logits, k).sum(-1) - 1).abs().max().item() for k in (5, 20, 100)]
+    assert err[0] > err[1] > err[2]
 
 
 def test_mhc_mixing_starts_near_identity():
