@@ -5,6 +5,9 @@ Sinkhorn-constrained matrices) lose less accuracy than standard residuals when a
 skips Transformer blocks, especially on pointer-chasing chains longer than those seen in training?
 README.md has the layout, usage and the open design decisions.
 
+**Current status and next steps: read HANDOFF.md first** (moving from WSL/CPU to native Ubuntu with
+the AMD GPU: setup, environment check, learnability pilot, 2x2 sweep, decisions pending with the user).
+
 ## Setup and tests
 
 ```bash
