@@ -15,7 +15,7 @@ from pathlib import Path
 
 import torch
 
-from .config import config_from_dict
+from .config import config_from_dict, config_to_dict
 from .data import TaskConfig, make_eval_set, seq_len, split_hops
 from .flops import full_flops, inference_flops
 from .model import AdaptiveDepthTransformer
@@ -85,11 +85,13 @@ def evaluate(
     }
 
 
-def load_checkpoint(path: str | Path, device: torch.device):
+def load_checkpoint(path: str | Path, device: torch.device, with_meta: bool = False):
     ckpt = torch.load(path, map_location="cpu", weights_only=False)
     cfg = config_from_dict(ckpt["config"])
     model = AdaptiveDepthTransformer(cfg.model)
     model.load_state_dict(ckpt["model"])
+    if with_meta:
+        return model.to(device), cfg, {"init_from": ckpt.get("init_from"), "step": ckpt.get("step")}
     return model.to(device), cfg
 
 
@@ -109,7 +111,7 @@ def main() -> None:
     args = ap.parse_args()
 
     device = get_device(args.device)
-    model, cfg = load_checkpoint(args.ckpt, device)
+    model, cfg, meta = load_checkpoint(args.ckpt, device, with_meta=True)
     hops = args.hops or sorted({k for s in cfg.task.splits for k in split_hops(cfg.task, s)})
 
     settings = {
@@ -129,7 +131,15 @@ def main() -> None:
             f"{kw}: " + " ".join(f"{k}={v:.3f}" for k, v in r["splits"].items())
             + f" exec={r['exec_frac']:.3f} flops_frac={r['flops_frac']:.3f}"
         )
-    payload = {"ckpt": str(args.ckpt), "results": results}
+    payload = {
+        "ckpt": str(args.ckpt),
+        "mode": args.mode,
+        "config": config_to_dict(cfg),
+        "init_from": meta["init_from"],
+        "ckpt_step": meta["step"],
+        "eval": {"hops": hops, "n": args.n, "seed": args.seed},
+        "results": results,
+    }
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(json.dumps(payload, indent=2))

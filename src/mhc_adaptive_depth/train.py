@@ -78,6 +78,8 @@ def main() -> None:
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
 
     (out / "config.json").write_text(json.dumps(config_to_dict(cfg), indent=2))
+    # Provenance: which backbone a router run adapted (used by analyze.py to pair B->A, D->C).
+    (out / "meta.json").write_text(json.dumps({"init_from": args.init_from}, indent=2))
     log = (out / "log.jsonl").open("a")
     print(
         f"device={device} backend={backend_name()} amp={use_amp} arch={cfg.model.arch} gated={cfg.model.gated} "
@@ -125,8 +127,8 @@ def main() -> None:
                 log.flush()
                 print(f"  eval {kw['gate_mode']}: " + " ".join(f"{k}={v:.3f}" for k, v in r["splits"].items())
                       + f" exec={r['exec_frac']:.3f} flops_frac={r['flops_frac']:.3f}")
-            torch.save({"model": model.state_dict(), "config": config_to_dict(cfg), "step": step + 1},
-                       out / "ckpt.pt")
+            torch.save({"model": model.state_dict(), "config": config_to_dict(cfg), "step": step + 1,
+                        "init_from": args.init_from}, out / "ckpt.pt")
     log.close()
 
 

@@ -32,6 +32,7 @@ src/mhc_adaptive_depth/
   flops.py     analytic inference FLOPs, including mHC and router overhead
   train.py     stage 1: full-compute backbone; stage 2: router adaptation
   evaluate.py  accuracy by hop count, executed blocks, FLOPs, latency per gate setting
+  analyze.py   tables, accuracy-vs-FLOPs plots, loss vs. own backbone and 2x2 contrast
 configs/       smoke.yaml (CPU, seconds), pilot.yaml (GPU)
 scripts/       check_env.py (GPU check), run_2x2.sh (one seed of A–D)
 tests/         pytest suite
@@ -80,9 +81,13 @@ python -m mhc_adaptive_depth.evaluate --ckpt runs/D_mhc_gated_s0_pen0.05/ckpt.pt
 # Baselines at similar budgets: fixed and random skip patterns on the full-compute backbone
 python -m mhc_adaptive_depth.evaluate --ckpt runs/C_mhc_s0/ckpt.pt --mode fixed --skip-layers 5 6 7
 python -m mhc_adaptive_depth.evaluate --ckpt runs/C_mhc_s0/ckpt.pt --mode random --random-p 0.5 0.75
+# Collect evaluation JSONs (each backbone also needs a --mode full evaluation), plot accuracy vs. FLOPs
+# per split, and compute each curve's loss vs. its own backbone plus the 2x2 contrast at matched budgets
+python -m mhc_adaptive_depth.analyze results/*.json --out results/analysis --budgets 0.5 0.6 0.7 0.8 0.9
 ```
 
-Each run writes `config.json`, `log.jsonl` (training and periodic evaluation) and `ckpt.pt`.
+Each run writes `config.json`, `meta.json` (which backbone a router run started from), `log.jsonl`
+(training and periodic evaluation) and `ckpt.pt`.
 Evaluation reports accuracy per hop and per split (`id`, `near`, `far`), the executed-block
 fraction, per-layer execution frequency, FLOPs (absolute and relative to the full-compute
 backbone) and measured latency.

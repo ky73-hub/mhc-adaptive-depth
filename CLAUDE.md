@@ -32,6 +32,9 @@ python -m pytest -q                # full suite, a few seconds on CPU
 adaptation procedure (penalty, steps, lr, gate mode); `scripts/run_2x2.sh` runs one seed of all four.
 The main test is D-vs-C loss against B-vs-A loss at the same measured FLOP budget, not D vs. B.
 Fixed-skip and random-skip baselines come from `evaluate.py --mode fixed|random` on A and C.
+`analyze.py` pairs B and D with their backbones through `init_from` (checkpoint / `meta.json`) and
+needs a `--mode full` evaluation of every backbone; its contrast is loss(standard) − loss(mHC),
+paired by seed (> 0 means mHC loses less).
 
 ## Conventions
 
