@@ -22,7 +22,33 @@ half-finished seeds; then more seeds at one penalty; a second penalty comes last
 result (e.g. "backbones learn id but not OOD; streams stay symmetric") is still presentable:
 keep every curve and diagnostic plot.
 
-## Where things stand
+## Native Ubuntu session log (Mon 2026-12-07 evening)
+
+Steps 1–2 are done. The machine (Ubuntu 24.04.4, kernel 7.0, RX 6600 = gfx1032, 8 GiB, system ROCm
+7.1.1, user already in `render`/`video`) runs `torch 2.13.0+rocm7.1` in `.venv` (Python 3.12).
+`check_env.py` passes (reports gfx1030 via the override; fp32 6.8, fp16 13.5 TFLOP/s), 44 tests pass,
+GPU smoke runs of C and D are fine (no NaN under fp16). Commits go out as `ky73-hub` (repo-local git
+config; the remote URL carries `ky73-hub@` so `gh` uses that account's token).
+
+Setup lessons:
+- The ROCm torch wheel is 5.9 GB and unpacks to 13 GB. `/` is a 100 GB partition, so the first
+  install hit "No space left on device" (and left a half-installed torch). Install with `--no-cache-dir`.
+- Do **not** set `PYTORCH_HIP_ALLOC_CONF=expandable_segments:True`: the process spins at 100% CPU
+  and never reaches step 0.
+- GPU memory per pilot-size run: standard ≈ 2.7–3.1 GB, mHC ≈ 5.1 GB (fp32 multi-stream activations).
+  Two standard runs, or one standard + one mHC, fit; two standard + one mHC run out of memory.
+- `pkill -f <pattern>` from a shell whose own command line contains the pattern kills that shell: kill by PID.
+
+Speed (s/step at pilot size, batch 256): A 0.19 alone / 0.22 shared; C 0.48 alone / 0.93 next to an A.
+So a 20k-step backbone is ≈ 65–75 min for A and ≈ 2.7 h for C alone; one seed of A–D ≈ 5 GPU-hours.
+
+Pilot status: A (`runs/A_standard_s0`, hops 2–5) plateaued: by step 5000 the loss was ≈ 2.91 (just above
+ln 16) and id accuracy was at chance (0.05–0.06), as on CPU. C (hops 2–5) was stopped at step 1500 (also at
+chance) to free the GPU for the pre-approved fallback, `configs/pilot_fb.yaml` (train hops 1–5, eval splits
+unchanged), started as `runs_fb/A_standard_s0` while A keeps running in case its plateau breaks.
+If adopted, all fallback runs go under `runs_fb/` (`OUT=runs_fb CONFIG=configs/pilot_fb.yaml` for the scripts).
+
+## Where things stand (end of WSL session)
 
 Done on WSL, all on `main`, 44 tests passing:
 

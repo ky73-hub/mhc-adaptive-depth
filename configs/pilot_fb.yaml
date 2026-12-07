@@ -1,0 +1,23 @@
+# Pre-approved fallback (user decision 2026-12-07): pilot.yaml with 1-hop added to training.
+# Evaluation splits are unchanged (id 2-5, near 6-8, far 9-12); only train_hops differs.
+# If adopted, use it for A, B, C and D and for every seed, e.g.
+#   CONFIG=configs/pilot_fb.yaml OUT=runs_fb SEED=0 PENALTY=0.05 bash scripts/run_2x2.sh
+task:
+  num_entities: 64
+  num_links: 16
+  max_hops: 12
+  splits: {id: [2, 5], near: [6, 8], far: [9, 12]}
+model:
+  d_model: 256
+  n_layers: 8
+  n_heads: 8
+  mlp_ratio: 4
+  n_streams: 4
+train:
+  steps: 20000
+  batch_size: 256
+  lr: 0.0005
+  warmup_steps: 500
+  train_hops: [1, 2, 3, 4, 5]
+  eval_every: 1000
+  eval_examples_per_hop: 512

@@ -4,6 +4,8 @@ __pycache__/
 .venv/
 .pytest_cache/
 runs/
+runs_*/
+logs/
 results/
 *.pt
 .ipynb_checkpoints/
