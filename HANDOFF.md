@@ -57,6 +57,19 @@ are written atomically, and `scripts/keep_running.sh` restarts a crashed run fro
 `run_2x2.sh` uses it, so re-running the script also skips finished runs. **Before killing a run on
 purpose, kill its `keep_running.sh` wrapper first** (`pgrep -af keep_running`), or it restarts the run.
 
+### Mon 2026-12-07, 17:00–18:30: both approved fallbacks triggered
+
+- `runs_fb/A_standard_s0` (train hops 1–5) was still at chance at step 10k (id 0.067, loss 2.85):
+  the trigger for the per-hop auxiliary loss was met. Branch `aux-loss` is merged (`train.aux_weight`,
+  `configs/pilot_aux.yaml`). Stopped runs are kept with a `_stopped_stepN` suffix.
+- GPU now: `runs_aux/A_standard_s0` (pilot_aux, lr 5e-4; launched from the `../mhc-aux` worktree,
+  same code as main) and `runs_aux_lr2e-3/A_standard_s0` (pilot_aux with lr 2e-3, allowed knob).
+- Diagnosis from CPU probes (scratchpad, not committed): the model copies a token from a *fixed*
+  position to the answer position within 100–200 steps, but does not learn a single content-based
+  lookup (1 hop) in 3000 steps even with 4 links (stuck at 25% = random among the 4 prompt entities).
+  So the bottleneck is forming the induction-style match circuit from one supervised token per
+  example, independent of the number of links, not a bug and not model size.
+
 ## Where things stand (end of WSL session)
 
 Done on WSL, all on `main`, 44 tests passing:
