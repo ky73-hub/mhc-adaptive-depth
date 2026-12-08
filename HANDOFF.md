@@ -106,6 +106,20 @@ aux loss 1.0, pilot model size) left the plateau at once: at step 1000, 2-hop ac
 Slot prompts are 32 tokens (vs 64): C ≈ 0.43 s/step sharing the GPU with A; both together ≈ 4.9 GB.
 **From here on the sweep uses `CONFIG=configs/pilot_slots.yaml OUT=runs_slots`.**
 
+Progress at 20:15: A reached 99–100% on id (2–5 hops) by step 7000; C follows the same path a bit
+later (2-hop 0.99, 3-hop rising at step 3000). **OOD finding:** A's near/far accuracy fell to 0.00
+(below chance 0.0625) once it solved id, i.e. it answers something systematically wrong for 6–12 hops,
+most likely ignoring STEP tokens in never-seen slots 6–12 and answering the 5-hop entity (never correct
+on a single cycle). This is the unary-encoding risk README flagged. Consequence: near/far are at the
+floor for every model, so the skip comparison rests on the id split. Changing the hop encoding is a
+task-design decision for the user (not done).
+
+**Sweep queue running** (20:17): `scripts/sweep_queue.py --config configs/pilot_slots.yaml --out runs_slots
+--results results_slots --seeds 0 1 2 3 4 --penalty 0.05`, log `logs/sweep_queue.out`, per-job logs
+`logs/queue_*.out`; analysis refreshes into `results_slots/analysis/` after each seed. Re-running the
+same command resumes. To stop it: kill the queue process, then the `keep_running.sh` wrappers, then the
+python runs (by PID).
+
 ## Where things stand (end of WSL session)
 
 Done on WSL, all on `main`, 44 tests passing:
