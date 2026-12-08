@@ -6,6 +6,7 @@ needs less compute. Usage: python scripts/iso_accuracy.py RESULTS_DIR ROUTERFULL
 import json, glob, re, sys
 res, rf, pen = sys.argv[1], sys.argv[2], sys.argv[3]
 TOL = 0.01
+COLLAPSE = 0.10  # router model's full-compute acc this far below its backbone: training collapsed, skip
 ref = {}
 for f in glob.glob(f"{rf}/*_pen{pen}_full.json"):
     m = re.match(r"([BD])_s(\d+)_", f.split('/')[-1]); ref[(m[1], int(m[2]))] = json.load(open(f))["results"][0]["splits"]["id"]
@@ -20,6 +21,9 @@ for cell, b in (("B", "A"), ("D", "C")):
         if not fs: continue
         pts = [(r["flops_frac"], r["splits"]["id"]) for r in json.load(open(fs[0]))["results"]]
         ok = [p for p in pts if p[1] >= ref[(cell, s)] - TOL]
+        if bb.get((b, s)) is not None and ref[(cell, s)] < bb[(b, s)] - COLLAPSE:
+            print(f"skip {cell}_s{s}: router model full-compute acc {ref[(cell, s)]:.3f} vs backbone {bb[(b, s)]:.3f} (collapsed)")
+            continue
         rows[(cell, s)] = (bb.get((b, s)), ref[(cell, s)], min(ok)[0] if ok else float("nan"))
 seeds = sorted({s for _, s in rows})
 print("seed | A / C backbone | B / D router-full | B minFLOPs | D minFLOPs | B-D")

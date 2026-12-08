@@ -201,6 +201,15 @@ fine-tuning gain; B_s3 never recovers full accuracy. n=4: mean B − D = +0.17 �
 Reproduce with `python scripts/iso_accuracy.py results_slots results_slots_routerfull 0.05`
 (after `evaluate.py --mode full` on each router checkpoint into `results_slots_routerfull/`).
 
+**Penalty 0.1 (07:10 Tue): D_s1 collapsed in training.** Fine until step 4000 (hard 0.990 at 70%
+FLOPs), then the loss jumped to 2.7 between 4000 and 4500 and even full compute fell to 0.057: the
+fine-tuned backbone weights broke (STE gate noise + joint backbone training; B_s0 at 0.05 had a
+transient version of this at step 3450 and recovered). Only the final checkpoint is kept, so the
+run is unusable. Not rerun (a reseed would be cherry-picking); report it. `iso_accuracy.py` skips
+runs whose router-model full-compute accuracy is > 0.10 below the backbone. Another argument for
+proposal (a), `freeze_backbone=true`, which cannot break the backbone. Other 0.1 results so far:
+D_s0 0.991 at 0.60 FLOPs, B_s0 0.931 at 0.68.
+
 Seeds 0–2: the mHC router keeps full accuracy at ~10 points less compute (mean 0.80 vs 0.70).
 Seed 2 has saturated backbones on both sides (no fine-tuning confound). This is an analysis-only
 view (same runs, same penalty) and needs the user's OK before it becomes the headline; the
