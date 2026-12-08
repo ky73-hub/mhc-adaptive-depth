@@ -153,10 +153,12 @@ and `all` interpolates through that zigzag). Id split:
 - Router contrast loss(A−B) − loss(C−D): +0.027 at budget 0.75 (mHC loses slightly less; D's loss is
   −0.026, i.e. it beats its own backbone). At 0.5–0.7 the contrast (+0.07…+0.83) is an artifact:
   each router curve is a cliff around its one operating point and the budget is interpolated across it.
-  Real points at other budgets need more penalties. Queued behind the main queue (seeds 0–4, 0.05):
-  `--seeds 0 1 2 --penalty 0.1` (log `logs/sweep_queue_pen0.1.out`), then `--penalty 0.02`
-  (`logs/sweep_queue_pen0.02.out`), both with `--router-set train.gate_mode=ste`, chained by
-  `while kill -0 <pid>` waiters. Router runs of all penalties on one backbone form one B or D curve.
+  Real points at other budgets need more penalties. Queue layout since 05:34 Tue (at most 2 GPU jobs):
+  main queue (seeds 0–4, 0.05, finishing seed 4) + `--seeds 0 1 2 --penalty 0.1 --workers 1`
+  (`logs/sweep_queue_pen0.1.out`), then the frozen pass below, chained in one shell; a second chain
+  waits for the main queue to exit, then runs `--penalty 0.02 --workers 1` (`logs/sweep_queue_pen0.02.out`).
+  All with `--router-set train.gate_mode=ste`. Router runs of all penalties on one backbone form one
+  B or D curve in analyze.py.
 - D is robust to the threshold (0.98 at 0.3 and at 0.5); B is not (1.00 at 0.3, 0.86 at 0.5).
 - Random skipping: mHC loses 0.01–0.04 *more* than standard; fixed skipping mixed (−0.06…+0.20).
 - near/far: all at or below chance, no signal (see the OOD finding).
