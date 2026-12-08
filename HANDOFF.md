@@ -399,6 +399,13 @@ Write-up draft: `docs/RESULTS.md`; figures: `scripts/make_figures.py` → `docs/
 - Lost ~7 GPU hours: the `C_s0_fixed_last4` evaluation hung at 100% CPU from 08:02 to 17:05 (killed;
   the retry finished in 2 min). Watchers must also flag jobs that run far longer than expected.
 - 17:07: queue order changed to penalty **0.02 next**, then 0.1 (chain pid in `logs/frozen_chain.out`).
+- Frozen penalty 0.02, seed 0 only (then stopped): same picture. B: hard@0.5 id 0.68 at 0.96 FLOPs
+  (full accuracy only at 1.00); D: 0.958 at 0.997.
+- 17:43–17:45 the unfrozen chain killed itself: `pkill -f '<pattern>'` matched the chain's own bash
+  command line. Never pkill -f by a pattern that appears in the calling shell's command; kill by PID.
+  Restarted 17:45 from a script file (unfrozen 0.1 → 0.02 → `scripts/routerfull_evals.sh`).
+- Router-full references, unfrozen penalty 0.1: B_s0 0.999, B_s1 0.968, D_s0 0.994, D_s1 0.580
+  (the collapsed run; excluded by the 0.10 collapse guard).
 
 **Decided by the user on 2026-12-07:**
 
