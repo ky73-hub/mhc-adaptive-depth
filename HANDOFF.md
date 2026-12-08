@@ -129,7 +129,7 @@ for B and D alike. STE B_s0: hard id 0.998 at 72% executed at step 4000, but noi
 (final checkpoint hard id 0.85 at 72%; gate probabilities sit near the 0.5 threshold and training
 oscillated around step 3450). Same procedure for D, so the comparison stays matched.
 
-**Backbones at 20k steps (22:16):** A_s0 id 1.000; C_s0 id 0.960, still rising slowly (0.95 at 19k).
+**Backbones at 20k steps (22:16):** A_s0 id 1.000; C_s0 id 0.960 (C_s1: 0.962), still rising slowly (0.95 at 19k).
 mHC learns the slot task more slowly than the standard residual at this size (C_s1 shows the same:
 0.83 at 9k vs A ≈ 1.0 by 7k). The 2x2 contrast is relative to each backbone's own full-compute
 accuracy, but the weaker C is a caveat: a backbone that is not saturated has less slack to give up
@@ -151,7 +151,10 @@ and `all` interpolates through that zigzag). Id split:
 - Router contrast loss(A−B) − loss(C−D): +0.027 at budget 0.75 (mHC loses slightly less; D's loss is
   −0.026, i.e. it beats its own backbone). At 0.5–0.7 the contrast (+0.07…+0.83) is an artifact:
   each router curve is a cliff around its one operating point and the budget is interpolated across it.
-  Real points at other budgets need more penalties (0.1 queued for seeds 0–2).
+  Real points at other budgets need more penalties. Queued behind the main queue (seeds 0–4, 0.05):
+  `--seeds 0 1 2 --penalty 0.1` (log `logs/sweep_queue_pen0.1.out`), then `--penalty 0.02`
+  (`logs/sweep_queue_pen0.02.out`), both with `--router-set train.gate_mode=ste`, chained by
+  `while kill -0 <pid>` waiters. Router runs of all penalties on one backbone form one B or D curve.
 - D is robust to the threshold (0.98 at 0.3 and at 0.5); B is not (1.00 at 0.3, 0.86 at 0.5).
 - Random skipping: mHC loses 0.01–0.04 *more* than standard; fixed skipping mixed (−0.06…+0.20).
 - near/far: all at or below chance, no signal (see the OOD finding).
