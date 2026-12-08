@@ -63,7 +63,7 @@ def build_jobs(a) -> list[Job]:
         A, C = out / f"A_standard_s{s}", out / f"C_mhc_s{s}"
         B, D = out / f"B_standard_gated_s{s}_pen{P}", out / f"D_mhc_gated_s{s}_pen{P}"
         router = ["train.stage=router", f"train.compute_penalty={P}", f"train.steps={a.router_steps}",
-                  f"train.lr={ROUTER_LR}", f"train.seed={s}"]
+                  f"train.lr={ROUTER_LR}", f"train.seed={s}", *a.router_set]
         jobs += [  # priority order: the slow mHC chain first
             Job(f"C_s{s}", train + ["--out", str(C), "--set", "model.arch=mhc", f"train.seed={s}"], [],
                 lambda r=C: ckpt_step(r) >= steps, run=C),
@@ -95,6 +95,8 @@ def main() -> None:
     ap.add_argument("--results", required=True)
     ap.add_argument("--seeds", type=int, nargs="+", required=True)
     ap.add_argument("--penalty", type=float, default=0.05)
+    ap.add_argument("--router-set", nargs="*", default=[], metavar="SECTION.KEY=VALUE",
+                    help="extra overrides for the router runs B and D (same for both), e.g. train.gate_mode=ste")
     ap.add_argument("--router-steps", type=int, default=5000, help="as ROUTER_STEPS in run_2x2.sh")
     ap.add_argument("--workers", type=int, default=2, help="concurrent GPU jobs (2 fit on an 8 GB card)")
     ap.add_argument("--logs", default="logs", help="directory for the per-job logs")

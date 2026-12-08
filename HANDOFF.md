@@ -120,6 +120,15 @@ task-design decision for the user (not done).
 same command resumes. To stop it: kill the queue process, then the `keep_running.sh` wrappers, then the
 python runs (by PID).
 
+**Router gates switched from soft to STE (20:57), per the plan in README/proposal ("switch to ste if the
+soft-hard gap is large").** The soft-gate B_s0 drove every gate probability to ≈0.03 while keeping soft
+accuracy 1.00 (the blocks learned to scale their outputs up), but hard gates collapsed to id 0.02 at 38%
+executed: the compute penalty was gamed. Kept as `runs_slots/B_standard_gated_s0_pen0.05_softgates`
+(a soft-hard-gap example for the slides). The queue now runs with `--router-set train.gate_mode=ste`
+for B and D alike. STE B_s0: hard id 0.998 at 72% executed at step 4000, but noisy at the end
+(final checkpoint hard id 0.85 at 72%; gate probabilities sit near the 0.5 threshold and training
+oscillated around step 3450). Same procedure for D, so the comparison stays matched.
+
 ## Where things stand (end of WSL session)
 
 Done on WSL, all on `main`, 44 tests passing:
