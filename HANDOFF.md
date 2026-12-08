@@ -192,8 +192,14 @@ model's own full-compute accuracy (`results_slots_routerfull/`):
 | 0 | 1.000 / 0.958 | 1.000 / 0.984 | 0.75 | 0.73 | +0.02 |
 | 1 | 0.998 / 0.964 | 0.999 / 0.998 | 0.84 | 0.72 | +0.12 |
 | 2 | 0.999 / 0.995 | 1.000 / 0.995 | 0.81 | 0.64 | +0.17 |
+| 3 | 0.858 / 0.889 | 0.929 / 0.987 | 0.90 | 0.52 | +0.39 |
 
-3/3 seeds: the mHC router keeps full accuracy at ~10 points less compute (mean 0.80 vs 0.70).
+Seed 3 (added 04:35) learned slowly in both families (A 0.86, C 0.89 at 20k), so both routers get the
+fine-tuning gain; B_s3 never recovers full accuracy. n=4: mean B − D = +0.17 ± 0.16, 4/4 positive.
+Reproduce with `python scripts/iso_accuracy.py results_slots results_slots_routerfull 0.05`
+(after `evaluate.py --mode full` on each router checkpoint into `results_slots_routerfull/`).
+
+Seeds 0–2: the mHC router keeps full accuracy at ~10 points less compute (mean 0.80 vs 0.70).
 Seed 2 has saturated backbones on both sides (no fine-tuning confound). This is an analysis-only
 view (same runs, same penalty) and needs the user's OK before it becomes the headline; the
 pre-registered matched-budget contrast (frontier, budget 0.75: +0.098 ± 0.079, n=3) points the same
