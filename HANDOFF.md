@@ -142,6 +142,20 @@ layer 0 get an H_res that is far from doubly stochastic (logits too sharp for 20
 `sinkhorn_iters` or bounding the logits changes the mHC parameterization: proposal for the user, not
 done. Report it as a limitation.
 
+**First 2x2 result, seed 0, penalty 0.05 (23:05)** in `results_slots/analysis/` (queue default,
+`--curve all`) and `results_slots/analysis_frontier/` (`--curve frontier`, budgets incl. 0.75; use
+this one: B's thresholds are non-monotone, e.g. 0.715 → 0.06, 0.717 → 0.86, 0.75 → 1.00, 0.79 → 0.06,
+and `all` interpolates through that zigzag). Id split:
+- Learned routers far beat the heuristics at ~73% FLOPs: B 1.00 (threshold 0.3, 0.75 FLOPs),
+  D 0.98 (0.73) vs. fixed/random skipping 0.25–0.39 for both families.
+- Router contrast loss(A−B) − loss(C−D): +0.027 at budget 0.75 (mHC loses slightly less; D's loss is
+  −0.026, i.e. it beats its own backbone). At 0.5–0.7 the contrast (+0.07…+0.83) is an artifact:
+  each router curve is a cliff around its one operating point and the budget is interpolated across it.
+  Real points at other budgets need more penalties (0.1 queued for seeds 0–2).
+- D is robust to the threshold (0.98 at 0.3 and at 0.5); B is not (1.00 at 0.3, 0.86 at 0.5).
+- Random skipping: mHC loses 0.01–0.04 *more* than standard; fixed skipping mixed (−0.06…+0.20).
+- near/far: all at or below chance, no signal (see the OOD finding).
+
 ## Where things stand (end of WSL session)
 
 Done on WSL, all on `main`, 44 tests passing:
