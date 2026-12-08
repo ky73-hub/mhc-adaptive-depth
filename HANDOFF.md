@@ -195,9 +195,11 @@ model's own full-compute accuracy (`results_slots_routerfull/`):
 | 1 | 0.998 / 0.964 | 0.999 / 0.998 | 0.84 | 0.72 | +0.12 |
 | 2 | 0.999 / 0.995 | 1.000 / 0.995 | 0.81 | 0.64 | +0.17 |
 | 3 | 0.858 / 0.889 | 0.929 / 0.987 | 0.90 | 0.52 | +0.39 |
+| 4 | 0.991 / 0.958 | 0.998 / 0.964 | 0.81 | 0.67 | +0.15 |
 
 Seed 3 (added 04:35) learned slowly in both families (A 0.86, C 0.89 at 20k), so both routers get the
-fine-tuning gain; B_s3 never recovers full accuracy. n=4: mean B − D = +0.17 ± 0.16, 4/4 positive.
+fine-tuning gain; B_s3 never recovers full accuracy. **All 5 seeds (07:30): mean B − D = +0.17 ± 0.14, 5/5 positive**
+(mean min FLOPs B 0.82, D 0.66).
 Reproduce with `python scripts/iso_accuracy.py results_slots results_slots_routerfull 0.05`
 (after `evaluate.py --mode full` on each router checkpoint into `results_slots_routerfull/`).
 
