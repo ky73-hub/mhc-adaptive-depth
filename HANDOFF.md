@@ -74,6 +74,27 @@ purpose, kill its `keep_running.sh` wrapper first** (`pgrep -af keep_running`), 
   So the bottleneck is forming the induction-style match circuit from one supervised token per
   example, independent of the number of links, not a bug and not model size.
 
+### Mon 2026-12-07, 18:30–19:45: diagnosis of the plateau (GPU probes, scratchpad scripts)
+
+Every run so far stalls at the "uniform over prompt entities" loss (ln 16 ≈ 2.77) and never learns
+a single lookup. Probes with the repo's model (d128, 4 layers unless noted), all answer-only:
+
+| probe | result |
+|---|---|
+| copy token from a fixed position to the answer position | 100% in 100–200 steps |
+| textbook induction (repeated random sequence, dense loss, 2 layers) | 100% in 250 steps (solvable by a fixed relative offset) |
+| 1 hop, 16 links / 4 links, lr 1e-3 (CPU) | chance after 3000 steps (4 links: stuck at 25%) |
+| 1 hop, 16 links, lr 2e-3 / 3e-3, no weight decay, 8000 steps (CPU) | chance |
+| 1 hop with RoPE instead of learned positions (branch `probe-rope`, not merged) | chance after 3000 steps |
+| 1 hop with 16 queries per prompt (16x denser supervision) | reaches ln 16, no lookup after 2000 steps |
+| same, keys and values from disjoint vocabularies (associative-recall style) | same |
+| pointer chasing over *positions* (16-slot successor array; answer-only) | first sign of learning: loss 2.56–2.65 < ln 16, 1-hop acc 0.12 at 3000 steps |
+| pilot size, aux loss, lr 5e-4 / 2e-3 | chance at 10.7k / 6.8k steps |
+
+Reading: the model, optimizer and loop are fine (position-based attention is learned in a few hundred
+steps); content-based lookups have a very long plateau in this setup, which no allowed knob shortened.
+A task change is the user's decision (see the options reported to the user on 2026-12-07 evening).
+
 ## Where things stand (end of WSL session)
 
 Done on WSL, all on `main`, 44 tests passing:
