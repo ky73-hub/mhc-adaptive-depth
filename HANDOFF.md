@@ -183,6 +183,22 @@ budget 0.75 is +0.104 ± 0.110 (n=2), but most of it is not skipping robustness:
   train.freeze_backbone=true` (log `logs/sweep_queue_frozen.out`); `runs_slots_frozen/` holds symlinks
   to the `runs_slots` backbones. It does not touch the main sweep; delete it if (a) is not chosen.
 
+**Seeds 0–2 (03:15 Tue): candidate headline, compute at full accuracy.** For each router, the lowest
+measured FLOP fraction (hard thresholds 0.3–0.95) at which id accuracy stays within 0.01 of that router
+model's own full-compute accuracy (`results_slots_routerfull/`):
+
+| seed | backbone A / C | B router-full / D router-full | B min FLOPs | D min FLOPs | B − D |
+|---|---|---|---|---|---|
+| 0 | 1.000 / 0.958 | 1.000 / 0.984 | 0.75 | 0.73 | +0.02 |
+| 1 | 0.998 / 0.964 | 0.999 / 0.998 | 0.84 | 0.72 | +0.12 |
+| 2 | 0.999 / 0.995 | 1.000 / 0.995 | 0.81 | 0.64 | +0.17 |
+
+3/3 seeds: the mHC router keeps full accuracy at ~10 points less compute (mean 0.80 vs 0.70).
+Seed 2 has saturated backbones on both sides (no fine-tuning confound). This is an analysis-only
+view (same runs, same penalty) and needs the user's OK before it becomes the headline; the
+pre-registered matched-budget contrast (frontier, budget 0.75: +0.098 ± 0.079, n=3) points the same
+way but is dominated by interpolation across the router cliffs.
+
 ## Where things stand (end of WSL session)
 
 Done on WSL, all on `main`, 44 tests passing:
