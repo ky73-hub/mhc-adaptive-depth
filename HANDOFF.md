@@ -37,6 +37,8 @@ Setup lessons:
   and never reaches step 0.
 - GPU memory per pilot-size run: standard ≈ 2.7–3.1 GB, mHC ≈ 5.1 GB (fp32 multi-stream activations).
   Two standard runs, or one standard + one mHC, fit; two standard + one mHC run out of memory.
+- Non-interactive shells (e.g. scripts started from tools) do not read `~/.bashrc`: without
+  `export HSA_OVERRIDE_GFX_VERSION=10.3.0` torch segfaults on the GPU. The queue inherits it.
 - `pkill -f <pattern>` from a shell whose own command line contains the pattern kills that shell: kill by PID.
 - **Do not run CPU training jobs next to GPU jobs.** On 2026-12-07 two CPU probes plus two GPU runs pushed
   the 16 GB machine into swap (17:50–18:00); both GPU runs then froze (100% CPU, no progress, no kernel
@@ -158,6 +160,24 @@ and `all` interpolates through that zigzag). Id split:
 - D is robust to the threshold (0.98 at 0.3 and at 0.5); B is not (1.00 at 0.3, 0.86 at 0.5).
 - Random skipping: mHC loses 0.01–0.04 *more* than standard; fixed skipping mixed (−0.06…+0.20).
 - near/far: all at or below chance, no signal (see the OOD finding).
+
+**Seeds 0–1 (00:20 Tue) and a confound in the router contrast.** With seed 1 the frontier contrast at
+budget 0.75 is +0.104 ± 0.110 (n=2), but most of it is not skipping robustness:
+- B_s1 settled at 84% FLOPs (id 0.996 at threshold 0.5), D_s1 at 72% (0.997); at 0.75 B's frontier
+  is interpolated across its cliff (0.34 → 0.06, 0.84 → 0.996), so B's "loss" there is an artifact.
+- **Router training also fine-tunes the backbone** (`train.freeze_backbone` defaults to False) for
+  5k more steps. A is saturated (1.00), C is not (0.96), so D gains from extra training: router
+  checkpoints run with every block executed (`evaluate --mode full`, in `results_slots_routerfull/`)
+  score B_s0 1.000, B_s1 0.999, D_s0 0.984, D_s1 0.998 vs. backbones A 1.000/1.000, C 0.960/0.962.
+  D's negative loss (−0.03) vs. C is that extra training, not skipping.
+- Against each router model's own full-compute accuracy, B and D both lose ≈0 on id at their
+  operating points (B 0.75–0.84 FLOPs, D 0.72–0.73). So far: **no measurable mHC advantage**;
+  both routers keep full accuracy at ~25% fewer FLOPs, the heuristics do not.
+- **Proposal for the user (not done, it changes the adaptation procedure for both families):**
+  (a) router runs with `train.freeze_backbone=true`, so B/D differ from A/C only by the gates; or
+  (b) report loss vs. the router model's own full-compute accuracy as the headline (an analysis
+  change); or (c) train backbones to saturation (C needs > 20k steps). (a) is cheap: router runs
+  take 15–40 min each.
 
 ## Where things stand (end of WSL session)
 
