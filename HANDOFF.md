@@ -38,6 +38,10 @@ Setup lessons:
 - GPU memory per pilot-size run: standard ≈ 2.7–3.1 GB, mHC ≈ 5.1 GB (fp32 multi-stream activations).
   Two standard runs, or one standard + one mHC, fit; two standard + one mHC run out of memory.
 - `pkill -f <pattern>` from a shell whose own command line contains the pattern kills that shell: kill by PID.
+- **Do not run CPU training jobs next to GPU jobs.** On 2026-12-07 two CPU probes plus two GPU runs pushed
+  the 16 GB machine into swap (17:50–18:00); both GPU runs then froze (100% CPU, no progress, no kernel
+  errors) for 56 minutes until the CPU probes exited. `keep_running.sh` now kills and resumes a run whose
+  `log.jsonl` has not changed for `STALL_MIN` minutes (default 15).
 
 Speed (s/step at pilot size, batch 256): A 0.19 alone / 0.22 shared; C 0.48 alone / 0.93 next to an A.
 So a 20k-step backbone is ≈ 65–75 min for A and ≈ 2.7 h for C alone; one seed of A–D ≈ 5 GPU-hours.
