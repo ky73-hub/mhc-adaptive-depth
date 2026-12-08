@@ -362,6 +362,20 @@ For the slides, copy final figures into `docs/figures/` (tracked) since `results
 
 ## Decisions
 
+**Decided by the user on Tue 2026-12-08 (~07:45), after the 5-seed unfrozen sweep:**
+
+- **Headline metric: compute at full accuracy** (`analyze.py` `compute_iso`, top of `summary.md`,
+  `iso_accuracy.csv` / `iso_contrast.csv`); the matched-budget contrast stays as a secondary view.
+- **Router runs freeze the backbone** (`train.freeze_backbone=true`, B and D alike). Main results:
+  `runs_slots_frozen/` (symlinks to the `runs_slots` backbones) and `results_slots_frozen/`. The
+  unfrozen router runs in `runs_slots/` are supplementary.
+- **6–12-hop failure stays a reported finding**; no hop-encoding change.
+
+Queue since 07:25 Tue: frozen routers for seeds 0–4 at penalty 0.05, then 0.1, then 0.02 (one chained
+shell; logs `logs/frozen_pen*.out`, per-job logs `logs/frozen/`). The unfrozen 0.1 and 0.02 passes
+were stopped (partial: unfrozen 0.1 has seeds 0–1 evaluated, D_s2/D_s0@0.02 interrupted; resumable).
+Write-up draft: `docs/RESULTS.md`; figures: `scripts/make_figures.py` → `docs/figures/{unfrozen,frozen}/`.
+
 **Decided by the user on 2026-12-07:**
 
 - **Fallback if the backbone doesn't learn: add 1-hop to training.** If A is still at chance on the
