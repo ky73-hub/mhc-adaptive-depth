@@ -178,6 +178,10 @@ budget 0.75 is +0.104 ± 0.110 (n=2), but most of it is not skipping robustness:
   (b) report loss vs. the router model's own full-compute accuracy as the headline (an analysis
   change); or (c) train backbones to saturation (C needs > 20k steps). (a) is cheap: router runs
   take 15–40 min each.
+  Exploratory data for (a) is queued after the 0.02 pass: `--out runs_slots_frozen --results
+  results_slots_frozen --seeds 0 1 2 --penalty 0.05 --router-set train.gate_mode=ste
+  train.freeze_backbone=true` (log `logs/sweep_queue_frozen.out`); `runs_slots_frozen/` holds symlinks
+  to the `runs_slots` backbones. It does not touch the main sweep; delete it if (a) is not chosen.
 
 ## Where things stand (end of WSL session)
 
