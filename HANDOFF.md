@@ -129,6 +129,19 @@ for B and D alike. STE B_s0: hard id 0.998 at 72% executed at step 4000, but noi
 (final checkpoint hard id 0.85 at 72%; gate probabilities sit near the 0.5 threshold and training
 oscillated around step 3450). Same procedure for D, so the comparison stays matched.
 
+**Backbones at 20k steps (22:16):** A_s0 id 1.000; C_s0 id 0.960, still rising slowly (0.95 at 19k).
+mHC learns the slot task more slowly than the standard residual at this size (C_s1 shows the same:
+0.83 at 9k vs A ≈ 1.0 by 7k). The 2x2 contrast is relative to each backbone's own full-compute
+accuracy, but the weaker C is a caveat: a backbone that is not saturated has less slack to give up
+when blocks are skipped. C near/far stays 0.02–0.03 (A: 0.00), also below chance 0.0625.
+
+**D_s0 (STE, 22:56):** hard gates id 0.985 at 73% executed (soft 0.957), stable at the end, unlike
+B_s0 (hard 0.851 at 72%). **Sinkhorn, layer 0:** `h_res_row_err_max` = 1.0 (mean 0.05–0.06) in C_s0,
+C_s1 and D_s0 from mid-training on; layers 1–6 have max 0.05–0.09, mean ≈ 0.01. A few tokens in
+layer 0 get an H_res that is far from doubly stochastic (logits too sharp for 20 iterations). Raising
+`sinkhorn_iters` or bounding the logits changes the mHC parameterization: proposal for the user, not
+done. Report it as a limitation.
+
 ## Where things stand (end of WSL session)
 
 Done on WSL, all on `main`, 44 tests passing:
