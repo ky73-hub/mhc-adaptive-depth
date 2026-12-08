@@ -26,6 +26,12 @@ and the 2x2 contrast, per method (router, fixed, random) and paired by backbone 
 
 so for the router method it is (A - B) - (C - D) at matched budgets.
 
+The headline (user decision 2026-12-08) is compute at full accuracy, see ``compute_iso``: per
+learned-router curve the lowest measured FLOP fraction that keeps full-compute accuracy, paired by
+seed as min_frac(standard) - min_frac(mHC) (> 0: mHC needs less compute). Evaluate each router
+checkpoint with ``--mode full`` as well and pass those JSONs in, so unfrozen routers are compared
+with their own (further trained) full-compute accuracy.
+
 Budgets are FLOP fractions of each model's own full-compute backbone (``--x frac``, the
 default) or absolute analytic MFLOPs per example (``--x mflops``).
 """
@@ -269,6 +275,105 @@ def compute_contrast(loss_rows: list[dict]) -> list[dict]:
     return out
 
 
+def sign_test_p(n_pos: int, n: int) -> float:
+    """Two-sided exact sign test: P(a split at least as uneven as n_pos of n under p = 1/2)."""
+    if n == 0:
+        return math.nan
+    k = max(n_pos, n - n_pos)
+    return min(1.0, 2 * sum(math.comb(n, i) for i in range(k, n + 1)) / 2 ** n)
+
+
+def compute_iso(points: list[Point], tol: float = 0.01, split: str = "id", collapse: float = 0.10,
+                warn=print) -> tuple[list[dict], list[dict]]:
+    """Compute at full accuracy (the headline metric, user decision 2026-12-08).
+
+    Per curve and backbone: the lowest measured FLOP fraction whose ``split`` accuracy is within
+    ``tol`` of the reference. For a learned router the reference is the evaluated router model with
+    every block executed (an ``evaluate.py --mode full`` JSON of that router checkpoint), else its
+    backbone (identical when the router was trained with a frozen backbone). Router checkpoints of
+    all penalties on one backbone form one curve; a checkpoint whose own full-compute accuracy is
+    more than ``collapse`` below its backbone's is skipped as collapsed. Fixed and random curves use
+    the backbone as reference and include it (frac 1.0), so they always have an answer.
+
+    Returns (rows, contrast): rows per (group, backbone), and per method the paired difference
+    min_frac(standard) - min_frac(mHC) by seed (> 0: mHC needs less compute) with a sign test.
+    """
+    refs = backbone_reference(points, warn=lambda m: None)
+    router_full = {p.ckpt: p.acc[split] for p in points
+                   if p.method == "full" and p.cell in ("B", "D") and split in p.acc}
+    rows = []
+    for (group, bb), pts in sorted(curve_points(points).items()):
+        ref = refs.get(bb)
+        if ref is None or split not in ref["acc"]:
+            continue
+        bb_acc, method = ref["acc"][split], pts[0].method
+        ok, skipped = [], set()
+        for p in pts:
+            if split not in p.acc:
+                continue
+            target = router_full.get(p.ckpt, bb_acc) if method == "router" else bb_acc
+            if method == "router" and target < bb_acc - collapse:
+                skipped.add(p.run)
+                continue
+            if p.acc[split] >= target - tol:
+                ok.append((p.flops_frac, p.acc[split], target, p.run, p.setting))
+        for run in sorted(skipped):
+            warn(f"iso-accuracy: skipping {run}: full-compute accuracy more than {collapse} below its backbone (collapsed)")
+        best = min(ok) if ok else None
+        rows.append({
+            "group": group, "family": pts[0].family, "method": method, "backbone": bb, "seed": ref["seed"],
+            "split": split, "tol": tol, "acc_backbone": bb_acc,
+            "min_frac": best[0] if best else math.nan, "acc_at_min": best[1] if best else math.nan,
+            "reference": best[2] if best else math.nan, "run": best[3] if best else "",
+            "setting": best[4] if best else "", "skipped": ",".join(sorted(skipped)),
+        })
+    contrast = []
+    for method in METHODS:
+        by_seed = defaultdict(dict)
+        for r in rows:
+            if r["method"] == method and not math.isnan(r["min_frac"]):
+                by_seed[r["seed"]][r["family"]] = r["min_frac"]
+        diffs = {s: v["standard"] - v["mhc"] for s, v in sorted(by_seed.items()) if len(v) == 2}
+        if not diffs:
+            continue
+        vals = np.array(list(diffs.values()))
+        n_pos, n_neg = int((vals > 0).sum()), int((vals < 0).sum())
+        contrast.append({
+            "method": method, "split": split, "n_seeds": len(vals),
+            "contrast_mean": float(vals.mean()), "contrast_std": float(vals.std(ddof=1)) if len(vals) > 1 else math.nan,
+            "n_positive": n_pos, "n_negative": n_neg, "sign_test_p": sign_test_p(n_pos, n_pos + n_neg),
+            "per_seed": json.dumps(diffs),
+        })
+    return rows, contrast
+
+
+def iso_markdown(rows: list[dict], contrast: list[dict]) -> list[str]:
+    if not rows:
+        return []
+    tol, split = rows[0]["tol"], rows[0]["split"]
+    lines = [f"## Headline: compute at full accuracy ({split} split, within {tol:g} of the reference)", "",
+             "Lowest measured FLOP fraction that keeps full-compute accuracy (lower is better). Reference: the",
+             "router model with every block executed (if evaluated), else the backbone.", ""]
+    seeds = sorted({r["seed"] for r in rows})
+    groups = sorted({r["group"] for r in rows})
+    lines += ["| group | " + " | ".join(f"seed {s}" for s in seeds) + " | mean |", "|---|" + "---|" * (len(seeds) + 1)]
+    for g in groups:
+        vals = {r["seed"]: r["min_frac"] for r in rows if r["group"] == g}
+        v = np.array([x for x in vals.values() if not math.isnan(x)])
+        cells = ["–" if math.isnan(vals.get(s, math.nan)) else f"{vals[s]:.3f}" for s in seeds]
+        mean = f"{v.mean():.3f}" if len(v) else "–"
+        lines.append(f"| {g} | " + " | ".join(cells) + f" | {mean} |")
+    lines += ["", "Paired by seed: min_frac(standard) − min_frac(mHC) (> 0: mHC needs less compute).", "",
+              "| method | mean ± std | n | positive / negative | sign test p (two-sided) |", "|---|---|---|---|---|"]
+    for c in contrast:
+        lines.append(f"| {c['method']} | {_fmt(c['contrast_mean'], c['contrast_std'])} | {c['n_seeds']} | "
+                     f"{c['n_positive']} / {c['n_negative']} | " + ("–" if math.isnan(c['sign_test_p']) else f"{c['sign_test_p']:.3f}") + " |")
+    skipped = sorted({s for r in rows for s in r["skipped"].split(",") if s})
+    if skipped:
+        lines += ["", "Skipped as collapsed: " + ", ".join(skipped) + "."]
+    return lines + [""]
+
+
 def write_csv(path: Path, rows: list[dict]) -> None:
     if not rows:
         return
@@ -295,9 +400,9 @@ def _fmt(mean: float, std: float = math.nan) -> str:
     return f"{mean:+.3f}" + ("" if math.isnan(std) else f" ± {std:.3f}")
 
 
-def summary_markdown(points, loss_rows, contrast_rows, x) -> str:
+def summary_markdown(points, loss_rows, contrast_rows, x, iso_lines=()) -> str:
     unit = "FLOP fraction" if x == "frac" else "MFLOPs"
-    lines = ["# Accuracy-compute summary", "", f"Budget axis: {unit}.", "", "## Measured points", "",
+    lines = ["# Accuracy-compute summary", "", *iso_lines, f"Budget axis: {unit}.", "", "## Measured points", "",
              "| group | run | setting | flops_frac | exec_frac | " + " | ".join(SPLITS) + " |",
              "|---|---|---|---|---|" + "---|" * len(SPLITS)]
     for p in sorted(points, key=lambda p: (p.group, p.run, -p.flops_frac)):
@@ -402,6 +507,9 @@ def main(argv=None) -> None:
     ap.add_argument("--curve", choices=["all", "frontier"], default="all",
                     help="all: interpolate through every measured point; frontier: Pareto points chosen on --select-split")
     ap.add_argument("--select-split", default="id")
+    ap.add_argument("--iso-tol", type=float, default=0.01, help="compute at full accuracy: tolerance below the reference")
+    ap.add_argument("--iso-collapse", type=float, default=0.10,
+                    help="skip router checkpoints whose full-compute accuracy is this far below their backbone")
     ap.add_argument("--no-plot", action="store_true")
     args = ap.parse_args(argv)
 
@@ -424,12 +532,15 @@ def main(argv=None) -> None:
     write_csv(out / "points.csv", point_rows(points))
     write_csv(out / "losses.csv", loss_rows)
     write_csv(out / "contrast.csv", contrast_rows)
-    md = summary_markdown(points, loss_rows, contrast_rows, args.x)
+    iso_rows, iso_contrast = compute_iso(points, args.iso_tol, args.select_split, args.iso_collapse, warn)
+    write_csv(out / "iso_accuracy.csv", iso_rows)
+    write_csv(out / "iso_contrast.csv", iso_contrast)
+    md = summary_markdown(points, loss_rows, contrast_rows, args.x, iso_markdown(iso_rows, iso_contrast))
     (out / "summary.md").write_text(md)
     if not args.no_plot:
         plot(points, out / "acc_vs_flops.png", args.x, args.curve, args.select_split)
     print(md)
-    print(f"\nwrote {out}/points.csv, losses.csv, contrast.csv, summary.md" + ("" if args.no_plot else ", acc_vs_flops.png"))
+    print(f"\nwrote {out}/points.csv, losses.csv, contrast.csv, iso_accuracy.csv, iso_contrast.csv, summary.md" + ("" if args.no_plot else ", acc_vs_flops.png"))
 
 
 if __name__ == "__main__":

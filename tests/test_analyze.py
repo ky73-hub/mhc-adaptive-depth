@@ -3,7 +3,8 @@ import math
 
 import pytest
 
-from mhc_adaptive_depth.analyze import build_curve, compute_contrast, compute_losses, interp, load_points, main
+from mhc_adaptive_depth.analyze import (build_curve, compute_contrast, compute_iso, compute_losses, interp, load_points,
+                                        main, sign_test_p)
 
 EVAL = {"hops": [2, 3], "n": 100, "seed": 1234}
 
@@ -102,7 +103,8 @@ def test_cli_writes_outputs(tmp_path, two_seeds):
     pytest.importorskip("matplotlib")
     out = tmp_path / "analysis"
     main([*map(str, two_seeds), "--out", str(out), "--budgets", "0.5", "0.8"])
-    for name in ("points.csv", "losses.csv", "contrast.csv", "summary.md", "acc_vs_flops.png"):
+    for name in ("points.csv", "losses.csv", "contrast.csv", "iso_accuracy.csv", "iso_contrast.csv", "summary.md",
+                 "acc_vs_flops.png"):
         assert (out / name).exists(), name
 
 
@@ -114,3 +116,52 @@ def test_random_and_fixed_curves_are_anchored_at_the_backbone(two_seeds):
     # Router curves are not anchored: D was measured at 0.4 and 1.0 only, so 1.0 is its own point.
     rows = compute_losses(load_points(two_seeds), [1.0], warn=lambda m: None)
     assert next(r for r in rows if r["group"] == "D" and r["seed"] == 0 and r["split"] == "id")["loss"] == pytest.approx(0.0)
+
+
+def test_iso_accuracy_picks_lowest_frac_within_tolerance(two_seeds):
+    # Backbones are 0.9 on id. B keeps 0.9 only at 1.0; D keeps 0.78 at 0.4, outside tol 0.01, so 1.0 too.
+    rows, contrast = compute_iso(load_points(two_seeds), tol=0.01, warn=lambda m: None)
+    r = {(r["group"], r["seed"]): r for r in rows}
+    assert r[("B", 0)]["min_frac"] == pytest.approx(1.0)
+    assert r[("D", 0)]["min_frac"] == pytest.approx(1.0)
+    assert r[("A+random", 0)]["min_frac"] == pytest.approx(1.0)  # anchored at the backbone
+    # With tol 0.15, D's 0.78 at frac 0.4 qualifies; B's 0.5 does not: mHC needs 0.6 less compute.
+    rows, contrast = compute_iso(load_points(two_seeds), tol=0.15, warn=lambda m: None)
+    r = {(r["group"], r["seed"]): r for r in rows}
+    assert r[("D", 1)]["min_frac"] == pytest.approx(0.4)
+    router = next(c for c in contrast if c["method"] == "router")
+    assert router["contrast_mean"] == pytest.approx(0.6)
+    assert (router["n_seeds"], router["n_positive"], router["n_negative"]) == (2, 2, 0)
+    assert router["sign_test_p"] == pytest.approx(0.5)
+
+
+def test_iso_accuracy_uses_router_full_reference_and_skips_collapsed(tmp_path, two_seeds):
+    hard = {"gate_mode": "hard", "threshold": 0.9}
+    full = {"gate_mode": "full"}
+    c0 = tmp_path / "C0/ckpt.pt"
+    # D0 was trained further: its own full-compute accuracy is 0.95, so 0.94 at frac 0.3 qualifies (tol 0.01).
+    d2 = tmp_path / "D0b/ckpt.pt"
+    extra = [
+        _write(tmp_path, "D0b_hard", d2, _config("mhc", True, 0, 0.1), [_result(hard, 0.3, (0.94, 0.5, 0.3))], c0),
+        _write(tmp_path, "D0b_full", d2, _config("mhc", True, 0, 0.1), [_result(full, 1.0, (0.95, 0.5, 0.3))], c0),
+    ]
+    rows, _ = compute_iso(load_points([*two_seeds, *extra]), tol=0.01, warn=lambda m: None)
+    d0 = next(r for r in rows if r["group"] == "D" and r["seed"] == 0)
+    assert d0["min_frac"] == pytest.approx(0.3) and d0["reference"] == pytest.approx(0.95)
+    # A collapsed router checkpoint (full compute 0.06 vs backbone 0.9) is skipped, not counted as "full accuracy".
+    d3 = tmp_path / "D0c/ckpt.pt"
+    collapsed = [
+        _write(tmp_path, "D0c_hard", d3, _config("mhc", True, 0, 0.2), [_result(hard, 0.2, (0.06, 0.06, 0.06))], c0),
+        _write(tmp_path, "D0c_full", d3, _config("mhc", True, 0, 0.2), [_result(full, 1.0, (0.06, 0.06, 0.06))], c0),
+    ]
+    msgs = []
+    rows, _ = compute_iso(load_points([*two_seeds, *collapsed]), tol=0.01, warn=msgs.append)
+    d0 = next(r for r in rows if r["group"] == "D" and r["seed"] == 0)
+    assert d0["min_frac"] == pytest.approx(1.0) and "D0c" in d0["skipped"] and msgs
+
+
+def test_sign_test():
+    assert sign_test_p(5, 5) == pytest.approx(2 / 32)
+    assert sign_test_p(0, 5) == pytest.approx(2 / 32)
+    assert sign_test_p(1, 2) == pytest.approx(1.0)
+    assert math.isnan(sign_test_p(0, 0))
