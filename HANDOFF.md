@@ -376,6 +376,23 @@ shell; logs `logs/frozen_pen*.out`, per-job logs `logs/frozen/`). The unfrozen 0
 were stopped (partial: unfrozen 0.1 has seeds 0–1 evaluated, D_s2/D_s0@0.02 interrupted; resumable).
 Write-up draft: `docs/RESULTS.md`; figures: `scripts/make_figures.py` → `docs/figures/{unfrozen,frozen}/`.
 
+**Frozen penalty 0.05, all 5 seeds (Tue 17:10): the routers barely skip anything.**
+- Iso min FLOPs: B 1.000 / 0.994 / – / – / – (seeds 2–4 never reach full accuracy at any threshold);
+  D 0.997 / 1.000 / 1.000 / 1.000 / 0.925 (mean 0.98). Paired iso contrast only n=2 → no result.
+  Matched-budget contrast: noise (e.g. +0.05 ± 0.26 at 0.6). Fixed/random skipping of frozen
+  backbones collapses for both families (dropping only block 7 → id 0.17–0.57).
+- Mechanism (per-block `gate_prob` in `log.jsonl`): CE is ~0 at the start, so the penalty pulls every
+  gate toward 0.5. In B, the block-0 gate crosses 0.5 around step 450, CE jumps to 5–10, and that
+  gate's p falls to ~0 and stays there: the sigmoid saturates and STE never recovers it (B_s4: block 0
+  = 0.00 from step 500 to 5000, loss ~5). This is a dead router, not the oscillation guessed earlier.
+  D routers stay near p≈0.5–0.6 with intermittent spikes and recover (4/5 seeds), but end up keeping
+  ~all blocks at threshold 0.5.
+- Without backbone adaptation, neither family has blocks it can skip for free; the unfrozen gains
+  came from the backbone reorganizing under the gates.
+- Lost ~7 GPU hours: the `C_s0_fixed_last4` evaluation hung at 100% CPU from 08:02 to 17:05 (killed;
+  the retry finished in 2 min). Watchers must also flag jobs that run far longer than expected.
+- 17:07: queue order changed to penalty **0.02 next**, then 0.1 (chain pid in `logs/frozen_chain.out`).
+
 **Decided by the user on 2026-12-07:**
 
 - **Fallback if the backbone doesn't learn: add 1-hop to training.** If A is still at chance on the
