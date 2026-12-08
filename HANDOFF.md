@@ -362,11 +362,18 @@ For the slides, copy final figures into `docs/figures/` (tracked) since `results
 
 ## Decisions
 
+**Decided by the user on Tue 2026-12-08 (~17:30), revising the morning's backbone decision:**
+headline = the **unfrozen** router runs (`runs_slots/`, reference = `results_slots_routerfull/`);
+the frozen-backbone runs are a reported finding ("without adaptation neither backbone can skip").
+Queue since ~17:30: frozen 0.02 seed 0 only (as a check), then unfrozen penalty 0.1 (seeds 2–4 left)
+and 0.02 for seeds 0–4 (`logs/unfrozen_pen*.out`, per-job logs `logs/unfrozen/`). New router
+checkpoints still need `--mode full` evaluations into `results_slots_routerfull/` for the reference.
+
 **Decided by the user on Tue 2026-12-08 (~07:45), after the 5-seed unfrozen sweep:**
 
 - **Headline metric: compute at full accuracy** (`analyze.py` `compute_iso`, top of `summary.md`,
   `iso_accuracy.csv` / `iso_contrast.csv`); the matched-budget contrast stays as a secondary view.
-- **Router runs freeze the backbone** (`train.freeze_backbone=true`, B and D alike). Main results:
+- ~~Router runs freeze the backbone~~ (superseded at ~17:30, see above) (`train.freeze_backbone=true`, B and D alike). Main results:
   `runs_slots_frozen/` (symlinks to the `runs_slots` backbones) and `results_slots_frozen/`. The
   unfrozen router runs in `runs_slots/` are supplementary.
 - **6–12-hop failure stays a reported finding**; no hop-encoding change.

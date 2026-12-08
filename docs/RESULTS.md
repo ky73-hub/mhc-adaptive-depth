@@ -1,7 +1,7 @@
 # Results: does mHC make Transformers more robust to learned block skipping?
 
-COMP 640 project. Draft of Tue 2026-12-08; the frozen-backbone numbers (the main result) fill in as
-the runs finish. Everything here comes from `results_slots*/` and `runs_slots*/` and can be regenerated
+COMP 640 project. Draft of Tue 2026-12-08 (penalty 0.1 and 0.02 runs for the headline still
+running). Everything here comes from `results_slots*/` and `runs_slots*/` and can be regenerated
 with `analyze.py` and `scripts/make_figures.py` (commands at the end).
 
 ## Question and design
@@ -18,8 +18,9 @@ router skips blocks?
 | mHC | C | D (router trained on C) |
 
 The router makes one execute/skip decision per block and sequence (straight-through hard gates),
-trained with a compute penalty (0.05, 0.1, 0.02). **The backbone is frozen during router training**,
-so B and D differ from A and C only by the gates. Baselines on A and C: skipping the last k blocks,
+trained with a compute penalty (0.05, 0.1, 0.02). Router training also fine-tunes the backbone
+(same steps, learning rate and penalty for B and D), so each router model is compared against its own
+accuracy with every block executed. A control with the backbone frozen is reported as a finding. Baselines on A and C: skipping the last k blocks,
 and skipping blocks at random. 5 seeds per cell.
 
 ## Task
@@ -41,15 +42,35 @@ supervision, disjoint key/value vocabularies). The position-based version learns
 For each learned router, the lowest measured FLOP fraction at which its 2–5-hop accuracy stays within
 0.01 of the full-compute accuracy (all router runs on one backbone, all penalties). Lower is better.
 
-**Frozen backbone (main result): pending** (`results_slots_frozen/`, `docs/figures/frozen/`).
+Reference: the router model's own accuracy with every block executed (`--mode full`), so the
+comparison is not inflated by the extra backbone training during router fine-tuning. Runs whose
+full-compute accuracy fell more than 0.10 below the backbone count as collapsed and are excluded.
 
-Unfrozen routers (router training also fine-tuned the backbone; supplementary): B needs 0.82 of
-full compute on average, D 0.66; paired difference +0.17 ± 0.14, mHC lower on 5 of 5 seeds (sign test
-p = 0.06, the smallest possible with 5 seeds). Fixed and random skipping need 1.00 (they never keep
-full accuracy) for both architectures. Figure: `docs/figures/unfrozen/iso_accuracy.png`.
+**Result (penalty 0.05, 5 seeds):** B needs 0.82 of full compute on average, D 0.66; paired
+difference +0.17 ± 0.14, mHC lower on 5 of 5 seeds (sign test p = 0.06, the smallest possible with
+5 seeds). Fixed and random skipping need 1.00 (they never keep full accuracy) for both architectures.
+Figures: `docs/figures/unfrozen/iso_accuracy.png`, `acc_vs_flops_id.png`.
+
+| seed | 0 | 1 | 2 | 3 | 4 | mean |
+|---|---|---|---|---|---|---|
+| B (standard) | 0.75 | 0.84 | 0.81 | 0.90 | 0.81 | 0.82 |
+| D (mHC) | 0.73 | 0.72 | 0.64 | 0.52 | 0.67 | 0.66 |
+
+The fine-tuned backbones stay close to the originals at full compute (B 0.93–1.00, D 0.96–1.00 on
+2–5 hops).
 
 ## Other findings
 
+- **Without backbone adaptation, neither architecture can skip blocks.** With the backbone frozen
+  (penalty 0.05, 5 seeds), the routers keep almost all compute: D's lowest full-accuracy point is
+  0.98 of compute on average, and B reaches full accuracy in only 2 of 5 seeds (at 0.99–1.00).
+  Dropping just the last block of a frozen backbone already cuts 2–5-hop accuracy to 0.17–0.57.
+  The gate logs show a failure specific to frozen training: the penalty pulls every gate toward 0.5,
+  and once the standard model's block-0 gate crosses it, accuracy collapses and that gate saturates
+  near 0 with no gradient to recover (3 of 5 standard routers; the mHC routers avoid this but keep
+  nearly every block).
+  So the skipping robustness in the headline comes from the backbone reorganizing under the gates,
+  and mHC backbones reorganize to tolerate more skipping.
 - **Learned routing works, heuristics do not.** At ~70–80% of full compute the learned routers keep
   ~99% accuracy; skipping the last blocks or random blocks at the same compute gives 25–40%.
 - **Where the routers skip** (`layer_exec.png`): the standard router keeps the late blocks (5–8 at
@@ -67,7 +88,7 @@ full accuracy) for both architectures. Figure: `docs/figures/unfrozen/iso_accura
   0.02 at 38% compute. Straight-through hard gates fixed this.
 - **Joint router + backbone training is unstable.** One unfrozen run (mHC, penalty 0.1, seed 1) broke
   its backbone near the end (loss jumped from 0.01 to 2.7; accuracy fell to chance) and one recovered
-  from a similar spike. Freezing the backbone removes this failure mode.
+  from a similar spike. The collapse guard in the analysis excludes such runs.
 
 ## Limitations
 
@@ -78,11 +99,17 @@ full accuracy) for both architectures. Figure: `docs/figures/unfrozen/iso_accura
   points the same way (+0.10 at 75% compute, unfrozen, n=5) but is noisy.
 - Sinkhorn with 20 iterations does not fully converge in layer 0: a few tokens get a mixing matrix
   with row sums off by up to 1.0 (mean 0.06); other layers are within 0.1.
+- Router fine-tuning also trains the backbone, so B and D are not the frozen A and C plus gates; the
+  own-full-compute reference controls for accuracy changes but not for any other change in the
+  backbones. The frozen control could not separate the two (routers there barely skip).
 - FLOP fractions are analytic (blocks executed), not measured wall-clock time.
 
 ## Reproduce
 
 ```bash
+# headline (unfrozen routers; router-full evaluations give the reference)
+python -m mhc_adaptive_depth.analyze results_slots/*.json results_slots_routerfull/*.json --out results_slots/analysis --curve frontier
+python scripts/make_figures.py --results results_slots --glob "*pen0.05*" --extra results_slots/[AC]_s*.json results_slots_routerfull/*.json --runs runs_slots --out docs/figures/unfrozen
+# frozen-backbone control
 python -m mhc_adaptive_depth.analyze results_slots_frozen/*.json --out results_slots_frozen/analysis --curve frontier
-python scripts/make_figures.py --results results_slots_frozen --runs runs_slots --out docs/figures/frozen
 ```
