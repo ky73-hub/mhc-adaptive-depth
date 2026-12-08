@@ -95,6 +95,17 @@ Reading: the model, optimizer and loop are fine (position-based attention is lea
 steps); content-based lookups have a very long plateau in this setup, which no allowed knob shortened.
 A task change is the user's decision (see the options reported to the user on 2026-12-07 evening).
 
+### Mon 2026-12-07, ~19:55: switched to the slot format (the run that learns)
+
+User decision (19:50): switch to pointer chasing over positions if multi-hop learning shows.
+`runs_slots/A_standard_s0` (`configs/pilot_slots.yaml`: format slots, 16 slots, train hops 1–5,
+aux loss 1.0, pilot model size) left the plateau at once: at step 1000, 2-hop accuracy 0.54
+(chance 0.0625), id 0.18, aux loss 1.19. The small probe *without* the aux loss was still slow
+(8.5k steps, barely below ln 16), so format + per-hop supervision together are what works.
+`runs_slots/C_mhc_s0` started at ~19:56. All old-format runs are stopped (`*_stopped*`).
+Slot prompts are 32 tokens (vs 64): C ≈ 0.43 s/step sharing the GPU with A; both together ≈ 4.9 GB.
+**From here on the sweep uses `CONFIG=configs/pilot_slots.yaml OUT=runs_slots`.**
+
 ## Where things stand (end of WSL session)
 
 Done on WSL, all on `main`, 44 tests passing:

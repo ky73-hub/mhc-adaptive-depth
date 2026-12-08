@@ -1,0 +1,27 @@
+# Pointer chasing over positions (user decision 2026-12-07 evening, after the link format stalled at
+# chance with both approved fallbacks). The prompt is a 16-slot successor array; slot j holds the
+# index after j on one random cycle. Same model size, hop encoding and evaluation splits as pilot.yaml
+# (id 2-5, near 6-8, far 9-12), and both approved training aids: 1-hop added to training and the
+# per-hop auxiliary loss. Use for A, B, C and D and every seed, e.g.
+#   CONFIG=configs/pilot_slots.yaml OUT=runs_slots SEED=0 PENALTY=0.05 bash scripts/run_2x2.sh
+task:
+  format: slots
+  num_entities: 16
+  num_links: 16
+  max_hops: 12
+  splits: {id: [2, 5], near: [6, 8], far: [9, 12]}
+model:
+  d_model: 256
+  n_layers: 8
+  n_heads: 8
+  mlp_ratio: 4
+  n_streams: 4
+train:
+  steps: 20000
+  batch_size: 256
+  lr: 0.0005
+  warmup_steps: 500
+  train_hops: [1, 2, 3, 4, 5]
+  aux_weight: 1.0
+  eval_every: 1000
+  eval_examples_per_hop: 512
