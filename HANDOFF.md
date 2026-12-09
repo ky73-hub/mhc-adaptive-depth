@@ -369,6 +369,14 @@ Per penalty B−D: 0.05 +0.17 (5/5), 0.1 +0.05 (3/4; D_s1 collapsed), 0.02 +0.03
 Analysis: `results_slots/analysis/` (pooled) and `results_slots/analysis_pen*/`; figures
 `docs/figures/main/` (old penalty-0.05-only figures removed); write-up `docs/RESULTS.md`.
 
+**FINAL, 10 seeds (Wed 2026-12-09 13:20, all runs done, GPU idle): no reliable mHC advantage.**
+Compute at full accuracy, pooled over penalties: B 0.71, D 0.67, B−D +0.04 ± 0.19, 7/10 (p = 0.34).
+Seeds 0–4: +0.13 (4/5); seeds 5–9 alone: −0.06 ± 0.18 (3/5, one tie). Per penalty: 0.05 +0.08 (8/9),
+0.1 +0.05 (6/8), 0.02 −0.02 (2/9). Excluded as collapsed: B_s6@0.02, B_s8@0.1, D_s1@0.1. Learned
+routers still beat fixed/random skipping by far; block-usage pattern differs (mHC skips late blocks
+more, standard skips blocks 3–4 more) but total compute is the same. `docs/RESULTS.md` and
+`docs/figures/main/` are updated with 10 seeds.
+
 **Seeds 5–9 (user approved Tue ~21:50; started 21:54):** new A/C backbones plus unfrozen routers at
 0.05 → 0.1 → 0.02, then `scripts/routerfull_evals.sh`; one chain (logs `logs/seeds59_*.out`, per-job
 logs `logs/seeds59/`). Expected to finish around Wed 13:00–14:00. Configs match seeds 0–4 except the
