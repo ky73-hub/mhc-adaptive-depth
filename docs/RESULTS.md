@@ -29,7 +29,7 @@ follows j on one random cycle), then a start slot and k STEP tokens; the answer 
 after k hops. Trained on 1–5 hops with a per-hop auxiliary loss (each STEP position predicts the slot
 after i hops). Evaluated on 2–5 hops (id), 6–8 (near) and 9–12 (far). Chance is 1/16.
 
-How we got here (a finding in itself): the original task (pointer chasing over a list of
+How we got here (a finding in itself; `docs/figures/findings/plateau.png`): the original task (pointer chasing over a list of
 `(source, destination)` links, i.e. content-based lookups) never left the "uniform over the prompt
 entities" plateau, even with 1-hop examples and the auxiliary loss. Probes showed the model, optimizer
 and loop are fine: position-based attention is learned in 100–250 steps, but a single content-based
@@ -46,8 +46,9 @@ comparison is not inflated by the extra backbone training during router fine-tun
 full-compute accuracy fell more than 0.10 below the backbone count as collapsed and are excluded.
 
 **Result (all three penalties pooled, 10 seeds): no reliable difference.** B needs 0.71 of full
-compute on average, D 0.67; paired difference +0.04 ± 0.19, mHC lower on 7 of 10 seeds (sign test
-p = 0.34). Fixed and random skipping need 1.00 (they never keep full accuracy) for both
+compute on average, D 0.67; paired difference +0.04 ± 0.19 (95% CI −0.10 to +0.17), mHC lower on
+7 of 10 seeds (sign test p = 0.34; paired t-test p = 0.55). With this spread, 10 seeds detect a
+difference of about 0.19 at 80% power; a true difference of 0.04 would need about 200 seeds. Fixed and random skipping need 1.00 (they never keep full accuracy) for both
 architectures. Figures: `docs/figures/main/iso_accuracy.png`, `acc_vs_flops_id.png`.
 
 | seed | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | mean |
@@ -84,7 +85,7 @@ with standard deviations of 0.02–0.5).
 
 ## Other findings
 
-- **Without backbone adaptation, neither architecture can skip blocks.** With the backbone frozen
+- **Without backbone adaptation, neither architecture can skip blocks** (`docs/figures/findings/frozen_gates.png`). With the backbone frozen
   (penalty 0.05, 5 seeds), the routers keep almost all compute: D's lowest full-accuracy point is
   0.98 of compute on average, and B reaches full accuracy in only 2 of 5 seeds (at 0.99–1.00).
   Dropping just the last block of a frozen backbone already cuts 2–5-hop accuracy to 0.17–0.57.
@@ -105,7 +106,13 @@ with standard deviations of 0.02–0.5).
   0.98 for A and 0.94 for C (10 seeds); the means reach 0.9 at about 11k and 16k steps. Seeds vary a
   lot (A_s3 ends at 0.86, C_s3 at 0.89). The mHC backbones are therefore slightly less accurate
   references for the skipping comparison.
-- **No length generalization.** Every model is at or below chance on 6–12 hops: once a model solves
+- **The mHC streams do separate** (`docs/figures/findings/mhc_streams.png`). All 4 streams start as
+  copies of the embedding, so if they stayed copies, C would be A plus overhead. In every seed they
+  separate within the first 5k steps: at 20k steps the mean stream spread (relative distance from
+  the mean stream) is ≈ 0.43, and streams are read and written differently (read-weight spread ≈ 0.20,
+  write-weight spread ≈ 0.29; all ≈ 0 at initialization). The null result is not because mHC
+  collapsed to a single stream.
+- **No length generalization** (`docs/figures/findings/length_generalization.png`). Every model is at or below chance on 6–12 hops: once a model solves
   2–5 hops its accuracy on longer chains drops to 0.00–0.02, below chance, i.e. it answers something
   systematically wrong (most likely the entity after the last hop count it was trained on). This is
   a property of the unary hop encoding, not of mHC or skipping, so all skipping results use 2–5 hops.
@@ -136,8 +143,10 @@ with standard deviations of 0.02–0.5).
 
 ```bash
 # headline (unfrozen routers; router-full evaluations give the reference)
-python -m mhc_adaptive_depth.analyze results_slots/*.json results_slots_routerfull/*.json --out results_slots/analysis --curve frontier
+python -m mhc_adaptive_depth.analyze results_slots/*.json results_slots_routerfull/*.json --out results_slots/analysis --curve frontier --budgets 0.6 0.7 0.8 0.9
 python scripts/make_figures.py --results results_slots --glob "*pen0.*" --extra results_slots/[AC]_s*.json results_slots_routerfull/*.json --runs runs_slots --out docs/figures/main
+# secondary findings (plateau, length generalization, mHC streams, frozen gates), from log.jsonl only
+python scripts/make_findings_figures.py --out docs/figures/findings
 # frozen-backbone control
 python -m mhc_adaptive_depth.analyze results_slots_frozen/*.json --out results_slots_frozen/analysis --curve frontier
 ```

@@ -1,7 +1,25 @@
-# Handoff: moving to native Ubuntu + AMD RX 6600
+# Handoff
 
-Status as of Monday 2026-12-07, written at the end of the WSL (CPU-only) session. Read this
-first, then CLAUDE.md and README.md. Update this file as steps get done.
+## Current status (Wed 2026-12-09, evening, WSL): everything but the slides is done
+
+- **Compute is finished; results are final** (10 seeds, 3 penalties): `docs/RESULTS.md`. Checkpoints stay
+  on the Ubuntu machine; nothing else needs them.
+- **Verified on WSL after `git pull`:** tests pass; `analyze.py` reproduces `results_slots/analysis/`
+  exactly from the committed JSONs (needs `--budgets 0.6 0.7 0.8 0.9`, now in RESULTS.md's commands);
+  `make_figures.py` reproduces the main figures.
+- **Figures for the talk:** `docs/figures/main/` (headline, accuracy vs. compute, block usage, backbone
+  curves; `acc_vs_flops_id.png` now draws each router as a staircase instead of interpolating across
+  the cliffs) and `docs/figures/findings/` (`scripts/make_findings_figures.py`: plateau of the old task,
+  length generalization, mHC stream separation, frozen-backbone gates).
+- **Stream-symmetry question answered:** the mHC streams separate in every seed (stream spread ≈ 0.43,
+  read/write-weight spread ≈ 0.20/0.29 at 20k steps, ≈ 0 at init). No initialization change needed.
+- **Slide plan:** `docs/TALK_PLAN.md`, one entry per slide with the figure, numbers and talking points,
+  in the course's section timings, plus backup slides and likely questions.
+- Plan: slides Thu 2026-12-10, recording Fri 2026-12-11. No open decisions.
+
+The rest of this file is the history of the GPU session, kept for reference.
+
+## History: the move to native Ubuntu + AMD RX 6600 (from Mon 2026-12-07)
 
 ## Deadline: the presentation is recorded by Friday 2026-12-11
 
@@ -456,7 +474,8 @@ Write-up draft: `docs/RESULTS.md`; figures: `scripts/make_figures.py` → `docs/
 comparison measures: task design (hop encoding, splits, training hops), model math (gate formulas,
 mHC parameterization, router input), FLOP accounting. Pending:
 
-- **Stream symmetry fix**, only if the pilot shows C's streams stay near-copies after learning.
+- ~~**Stream symmetry fix**~~ not needed: the streams separate in every C seed (see "Current status").
+- (Original note) **Stream symmetry fix**, only if the pilot shows C's streams stay near-copies after learning.
   Options: Hyper-Connections-style init where layer k reads mainly from stream k mod n (check
   what the mHC paper does before citing it); per-stream embedding offsets. Given the deadline, it
   may be better to present near-symmetric streams as a finding than to retrain.

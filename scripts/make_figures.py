@@ -95,8 +95,10 @@ def fig_acc(points, path):
                 continue
             m = pts[0].method
             if m == "router":
+                # Staircase: best accuracy reachable within each budget (no interpolation across the cliffs)
                 xs, ys = build_curve(pts, "id", "frac", "frontier", "id")
-                ax.plot(xs, ys, "-o", ms=4, lw=1.8, color=color, mec="white", mew=0.6, alpha=0.9)
+                ax.step(np.append(xs, 1.0), np.append(ys, ys[-1]), where="post", lw=1.6, color=color, alpha=0.75)
+                ax.plot(xs, ys, "o", ms=4, color=color, mec="white", mew=0.6)
             else:
                 xs, ys = build_curve(pts, "id", "frac", "all", "id")
                 base[m].append(np.interp(grid, xs, ys, left=np.nan))
@@ -105,7 +107,7 @@ def fig_acc(points, path):
                 with np.errstate(all="ignore"):
                     y = np.nanmean(np.array(base[m]), 0)
                 ax.plot(grid, y, ls=ls, lw=1.8, color=TEXT2)
-        ax.set_title(f"{NAME[fam]}: {ROUTER[fam]} router (one line per seed)", fontsize=10, color=TEXT, loc="left")
+        ax.set_title(f"{NAME[fam]}: {ROUTER[fam]} router (one staircase per seed)", fontsize=10, color=TEXT, loc="left")
         ax.set_xlim(0, 1.02)
         ax.set_ylim(-0.02, 1.05)
         ax.set_xlabel("FLOP fraction of the full-compute backbone", color=TEXT, fontsize=10)
@@ -115,7 +117,8 @@ def fig_acc(points, path):
     fig.suptitle("Accuracy vs. inference compute: learned routers vs. skipping heuristics", x=0.02, ha="left",
                  fontsize=12, color=TEXT)
     fig.tight_layout(rect=(0, 0, 1, 0.93))
-    fig.text(0.02, 0.905, "Gray, mean over seeds: dashed = skip the last blocks, dotted = skip blocks at random.",
+    fig.text(0.02, 0.905, "Staircase = best accuracy within each budget (dots: measured). Gray, seed mean: "
+             "dashed = skip the last blocks, dotted = random blocks.",
              fontsize=8.5, color=TEXT2, ha="left")
     fig.savefig(path, dpi=200, bbox_inches="tight")
     plt.close(fig)

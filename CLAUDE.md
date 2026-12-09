@@ -5,8 +5,8 @@ Sinkhorn-constrained matrices) lose less accuracy than standard residuals when a
 skips Transformer blocks, especially on pointer-chasing chains longer than those seen in training?
 README.md has the layout, usage and the open design decisions.
 
-**Current status and next steps: read HANDOFF.md first** (moving from WSL/CPU to native Ubuntu with
-the AMD GPU: setup, environment check, learnability pilot, 2x2 sweep, decisions pending with the user).
+**Current status: read the top of HANDOFF.md first.** As of 2026-12-09 the experiments are finished and
+the results final (`docs/RESULTS.md`); what remains is the recorded talk (`docs/TALK_PLAN.md`).
 
 ## Setup and tests
 
@@ -82,3 +82,4 @@ clear messages, and push to `origin main` once the tests pass.
   overhead. Watch `stream_spread` (relative distance of each stream from the mean stream) and
   `h_pre_spread` / `h_post_spread` (how differently streams are read and written) in the diagnostics.
   Changing the initialization changes the mHC parameterization: propose it, don't just do it.
+  Final sweep: the streams do separate in every seed (`docs/figures/findings/mhc_streams.png`).
