@@ -1,0 +1,3 @@
+{
+  "init_from": "runs_slots/C_mhc_s4/ckpt.pt"
+}

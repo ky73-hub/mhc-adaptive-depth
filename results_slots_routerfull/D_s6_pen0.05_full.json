@@ -1,0 +1,175 @@
+{
+  "ckpt": "runs_slots/D_mhc_gated_s6_pen0.05/ckpt.pt",
+  "mode": "full",
+  "config": {
+    "task": {
+      "format": "slots",
+      "num_entities": 16,
+      "num_links": 16,
+      "max_hops": 12,
+      "splits": {
+        "id": [
+          2,
+          5
+        ],
+        "near": [
+          6,
+          8
+        ],
+        "far": [
+          9,
+          12
+        ]
+      }
+    },
+    "model": {
+      "vocab_size": 23,
+      "max_seq_len": 32,
+      "d_model": 256,
+      "n_layers": 8,
+      "n_heads": 8,
+      "mlp_ratio": 4,
+      "dropout": 0.0,
+      "arch": "mhc",
+      "n_streams": 4,
+      "sinkhorn_iters": 20,
+      "res_init_diag": 4.0,
+      "coeff_alpha_init": 0.01,
+      "skip_path": "mix",
+      "gated": true,
+      "router_bias_init": 3.0
+    },
+    "train": {
+      "stage": "router",
+      "steps": 5000,
+      "batch_size": 256,
+      "lr": 0.0003,
+      "min_lr_ratio": 0.1,
+      "warmup_steps": 500,
+      "weight_decay": 0.1,
+      "grad_clip": 1.0,
+      "amp": true,
+      "seed": 6,
+      "device": "auto",
+      "train_hops": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "aux_weight": 1.0,
+      "compute_penalty": 0.05,
+      "gate_mode": "ste",
+      "freeze_backbone": false,
+      "log_every": 50,
+      "eval_every": 1000,
+      "eval_examples_per_hop": 512,
+      "eval_seed": 1234
+    }
+  },
+  "init_from": "runs_slots/C_mhc_s6/ckpt.pt",
+  "ckpt_step": 5000,
+  "eval": {
+    "hops": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "n": 1000,
+    "seed": 1234
+  },
+  "results": [
+    {
+      "per_hop": {
+        "2": {
+          "acc": 1.0,
+          "flops": 423046656.0,
+          "exec_frac": 1.0
+        },
+        "3": {
+          "acc": 1.0,
+          "flops": 423046656.0,
+          "exec_frac": 1.0
+        },
+        "4": {
+          "acc": 0.998,
+          "flops": 423046656.0,
+          "exec_frac": 1.0
+        },
+        "5": {
+          "acc": 0.743,
+          "flops": 423046656.0,
+          "exec_frac": 1.0
+        },
+        "6": {
+          "acc": 0.03,
+          "flops": 423046656.0,
+          "exec_frac": 1.0
+        },
+        "7": {
+          "acc": 0.016,
+          "flops": 423046656.0,
+          "exec_frac": 1.0
+        },
+        "8": {
+          "acc": 0.033,
+          "flops": 423046656.0,
+          "exec_frac": 1.0
+        },
+        "9": {
+          "acc": 0.02,
+          "flops": 423046656.0,
+          "exec_frac": 1.0
+        },
+        "10": {
+          "acc": 0.02,
+          "flops": 423046656.0,
+          "exec_frac": 1.0
+        },
+        "11": {
+          "acc": 0.027,
+          "flops": 423046656.0,
+          "exec_frac": 1.0
+        },
+        "12": {
+          "acc": 0.043,
+          "flops": 423046656.0,
+          "exec_frac": 1.0
+        }
+      },
+      "splits": {
+        "id": 0.93525,
+        "near": 0.026333333333333334,
+        "far": 0.0275
+      },
+      "flops": 423046656.0,
+      "full_flops": 423046656.0,
+      "flops_frac": 1.0,
+      "exec_frac": 1.0,
+      "mean_gate_prob": null,
+      "layer_exec_freq": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "seconds_per_1k": 0.6751713213558436,
+      "setting": {
+        "gate_mode": "full"
+      }
+    }
+  ]
+}

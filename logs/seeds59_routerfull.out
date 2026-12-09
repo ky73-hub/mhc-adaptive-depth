@@ -1,0 +1,43 @@
+eval: B_standard_gated_s5_pen0.02 -> results_slots_routerfull/B_s5_pen0.02_full.json
+{'gate_mode': 'full'}: id=0.995 near=0.000 far=0.001 exec=1.000 flops_frac=1.000
+eval: B_standard_gated_s5_pen0.1 -> results_slots_routerfull/B_s5_pen0.1_full.json
+{'gate_mode': 'full'}: id=0.998 near=0.002 far=0.002 exec=1.000 flops_frac=1.000
+eval: B_standard_gated_s6_pen0.02 -> results_slots_routerfull/B_s6_pen0.02_full.json
+{'gate_mode': 'full'}: id=0.454 near=0.051 far=0.048 exec=1.000 flops_frac=1.000
+eval: B_standard_gated_s6_pen0.1 -> results_slots_routerfull/B_s6_pen0.1_full.json
+{'gate_mode': 'full'}: id=0.959 near=0.016 far=0.017 exec=1.000 flops_frac=1.000
+eval: B_standard_gated_s7_pen0.02 -> results_slots_routerfull/B_s7_pen0.02_full.json
+{'gate_mode': 'full'}: id=0.994 near=0.003 far=0.004 exec=1.000 flops_frac=1.000
+eval: B_standard_gated_s7_pen0.1 -> results_slots_routerfull/B_s7_pen0.1_full.json
+{'gate_mode': 'full'}: id=0.989 near=0.005 far=0.008 exec=1.000 flops_frac=1.000
+eval: B_standard_gated_s8_pen0.02 -> results_slots_routerfull/B_s8_pen0.02_full.json
+{'gate_mode': 'full'}: id=0.998 near=0.002 far=0.004 exec=1.000 flops_frac=1.000
+eval: B_standard_gated_s8_pen0.1 -> results_slots_routerfull/B_s8_pen0.1_full.json
+{'gate_mode': 'full'}: id=0.887 near=0.003 far=0.003 exec=1.000 flops_frac=1.000
+eval: B_standard_gated_s9_pen0.02 -> results_slots_routerfull/B_s9_pen0.02_full.json
+{'gate_mode': 'full'}: id=0.996 near=0.001 far=0.001 exec=1.000 flops_frac=1.000
+eval: B_standard_gated_s9_pen0.1 -> results_slots_routerfull/B_s9_pen0.1_full.json
+{'gate_mode': 'full'}: id=0.996 near=0.001 far=0.001 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s5_pen0.02 -> results_slots_routerfull/D_s5_pen0.02_full.json
+{'gate_mode': 'full'}: id=0.956 near=0.015 far=0.017 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s5_pen0.1 -> results_slots_routerfull/D_s5_pen0.1_full.json
+{'gate_mode': 'full'}: id=0.945 near=0.018 far=0.021 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s6_pen0.02 -> results_slots_routerfull/D_s6_pen0.02_full.json
+{'gate_mode': 'full'}: id=0.929 near=0.023 far=0.032 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s6_pen0.1 -> results_slots_routerfull/D_s6_pen0.1_full.json
+{'gate_mode': 'full'}: id=0.931 near=0.025 far=0.030 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s7_pen0.02 -> results_slots_routerfull/D_s7_pen0.02_full.json
+{'gate_mode': 'full'}: id=0.967 near=0.012 far=0.013 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s7_pen0.1 -> results_slots_routerfull/D_s7_pen0.1_full.json
+{'gate_mode': 'full'}: id=0.958 near=0.012 far=0.011 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s8_pen0.02 -> results_slots_routerfull/D_s8_pen0.02_full.json
+{'gate_mode': 'full'}: id=0.945 near=0.016 far=0.020 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s8_pen0.1 -> results_slots_routerfull/D_s8_pen0.1_full.json
+{'gate_mode': 'full'}: id=0.940 near=0.019 far=0.023 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s9_pen0.02 -> results_slots_routerfull/D_s9_pen0.02_full.json
+{'gate_mode': 'full'}: id=0.953 near=0.022 far=0.022 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s9_pen0.05 -> results_slots_routerfull/D_s9_pen0.05_full.json
+{'gate_mode': 'full'}: id=0.948 near=0.023 far=0.025 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s9_pen0.1 -> results_slots_routerfull/D_s9_pen0.1_full.json
+{'gate_mode': 'full'}: id=0.933 near=0.029 far=0.028 exec=1.000 flops_frac=1.000
+routerfull evals finished

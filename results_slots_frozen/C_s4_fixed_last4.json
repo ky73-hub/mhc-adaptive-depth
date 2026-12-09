@@ -1,0 +1,185 @@
+{
+  "ckpt": "runs_slots_frozen/C_mhc_s4/ckpt.pt",
+  "mode": "fixed",
+  "config": {
+    "task": {
+      "format": "slots",
+      "num_entities": 16,
+      "num_links": 16,
+      "max_hops": 12,
+      "splits": {
+        "id": [
+          2,
+          5
+        ],
+        "near": [
+          6,
+          8
+        ],
+        "far": [
+          9,
+          12
+        ]
+      }
+    },
+    "model": {
+      "vocab_size": 23,
+      "max_seq_len": 32,
+      "d_model": 256,
+      "n_layers": 8,
+      "n_heads": 8,
+      "mlp_ratio": 4,
+      "dropout": 0.0,
+      "arch": "mhc",
+      "n_streams": 4,
+      "sinkhorn_iters": 20,
+      "res_init_diag": 4.0,
+      "coeff_alpha_init": 0.01,
+      "skip_path": "mix",
+      "gated": false,
+      "router_bias_init": 3.0
+    },
+    "train": {
+      "stage": "backbone",
+      "steps": 20000,
+      "batch_size": 256,
+      "lr": 0.0005,
+      "min_lr_ratio": 0.1,
+      "warmup_steps": 500,
+      "weight_decay": 0.1,
+      "grad_clip": 1.0,
+      "amp": true,
+      "seed": 4,
+      "device": "auto",
+      "train_hops": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "aux_weight": 1.0,
+      "compute_penalty": 0.0,
+      "gate_mode": "soft",
+      "freeze_backbone": false,
+      "log_every": 50,
+      "eval_every": 1000,
+      "eval_examples_per_hop": 512,
+      "eval_seed": 1234
+    }
+  },
+  "init_from": null,
+  "ckpt_step": 20000,
+  "eval": {
+    "hops": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "n": 1000,
+    "seed": 1234
+  },
+  "results": [
+    {
+      "per_hop": {
+        "2": {
+          "acc": 0.033,
+          "flops": 216935936.0,
+          "exec_frac": 0.5
+        },
+        "3": {
+          "acc": 0.055,
+          "flops": 216935936.0,
+          "exec_frac": 0.5
+        },
+        "4": {
+          "acc": 0.073,
+          "flops": 216935936.0,
+          "exec_frac": 0.5
+        },
+        "5": {
+          "acc": 0.075,
+          "flops": 216935936.0,
+          "exec_frac": 0.5
+        },
+        "6": {
+          "acc": 0.066,
+          "flops": 216935936.0,
+          "exec_frac": 0.5
+        },
+        "7": {
+          "acc": 0.066,
+          "flops": 216935936.0,
+          "exec_frac": 0.5
+        },
+        "8": {
+          "acc": 0.082,
+          "flops": 216935936.0,
+          "exec_frac": 0.5
+        },
+        "9": {
+          "acc": 0.072,
+          "flops": 216935936.0,
+          "exec_frac": 0.5
+        },
+        "10": {
+          "acc": 0.057,
+          "flops": 216935936.0,
+          "exec_frac": 0.5
+        },
+        "11": {
+          "acc": 0.077,
+          "flops": 216935936.0,
+          "exec_frac": 0.5
+        },
+        "12": {
+          "acc": 0.057,
+          "flops": 216935936.0,
+          "exec_frac": 0.5
+        }
+      },
+      "splits": {
+        "id": 0.059,
+        "near": 0.07133333333333335,
+        "far": 0.06575
+      },
+      "flops": 216935936.0,
+      "full_flops": 423046656.0,
+      "flops_frac": 0.5127943524035325,
+      "exec_frac": 0.5,
+      "mean_gate_prob": null,
+      "layer_exec_freq": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "seconds_per_1k": 0.36501706236198184,
+      "setting": {
+        "gate_mode": "fixed",
+        "fixed_mask": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false
+        ]
+      }
+    }
+  ]
+}

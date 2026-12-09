@@ -1,0 +1,33 @@
+eval: B_standard_gated_s0_pen0.02 -> results_slots_routerfull/B_s0_pen0.02_full.json
+{'gate_mode': 'full'}: id=1.000 near=0.000 far=0.000 exec=1.000 flops_frac=1.000
+eval: B_standard_gated_s1_pen0.02 -> results_slots_routerfull/B_s1_pen0.02_full.json
+{'gate_mode': 'full'}: id=1.000 near=0.000 far=0.004 exec=1.000 flops_frac=1.000
+eval: B_standard_gated_s2_pen0.02 -> results_slots_routerfull/B_s2_pen0.02_full.json
+{'gate_mode': 'full'}: id=1.000 near=0.000 far=0.002 exec=1.000 flops_frac=1.000
+eval: B_standard_gated_s2_pen0.1 -> results_slots_routerfull/B_s2_pen0.1_full.json
+{'gate_mode': 'full'}: id=1.000 near=0.003 far=0.004 exec=1.000 flops_frac=1.000
+eval: B_standard_gated_s3_pen0.02 -> results_slots_routerfull/B_s3_pen0.02_full.json
+{'gate_mode': 'full'}: id=0.929 near=0.025 far=0.034 exec=1.000 flops_frac=1.000
+eval: B_standard_gated_s3_pen0.1 -> results_slots_routerfull/B_s3_pen0.1_full.json
+{'gate_mode': 'full'}: id=0.929 near=0.028 far=0.027 exec=1.000 flops_frac=1.000
+eval: B_standard_gated_s4_pen0.02 -> results_slots_routerfull/B_s4_pen0.02_full.json
+{'gate_mode': 'full'}: id=1.000 near=0.001 far=0.001 exec=1.000 flops_frac=1.000
+eval: B_standard_gated_s4_pen0.1 -> results_slots_routerfull/B_s4_pen0.1_full.json
+{'gate_mode': 'full'}: id=0.998 near=0.001 far=0.002 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s0_pen0.02 -> results_slots_routerfull/D_s0_pen0.02_full.json
+{'gate_mode': 'full'}: id=0.985 near=0.005 far=0.009 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s1_pen0.02 -> results_slots_routerfull/D_s1_pen0.02_full.json
+{'gate_mode': 'full'}: id=0.998 near=0.001 far=0.001 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s2_pen0.02 -> results_slots_routerfull/D_s2_pen0.02_full.json
+{'gate_mode': 'full'}: id=0.996 near=0.006 far=0.004 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s2_pen0.1 -> results_slots_routerfull/D_s2_pen0.1_full.json
+{'gate_mode': 'full'}: id=0.996 near=0.004 far=0.003 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s3_pen0.02 -> results_slots_routerfull/D_s3_pen0.02_full.json
+{'gate_mode': 'full'}: id=0.988 near=0.004 far=0.004 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s3_pen0.1 -> results_slots_routerfull/D_s3_pen0.1_full.json
+{'gate_mode': 'full'}: id=0.986 near=0.005 far=0.005 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s4_pen0.02 -> results_slots_routerfull/D_s4_pen0.02_full.json
+{'gate_mode': 'full'}: id=0.962 near=0.014 far=0.009 exec=1.000 flops_frac=1.000
+eval: D_mhc_gated_s4_pen0.1 -> results_slots_routerfull/D_s4_pen0.1_full.json
+{'gate_mode': 'full'}: id=0.964 near=0.017 far=0.017 exec=1.000 flops_frac=1.000
+routerfull evals finished

@@ -1,0 +1,58 @@
+{'gate_mode': 'full'}: id=0.972 near=0.016 far=0.022 exec=1.000 flops_frac=1.000
+{'gate_mode': 'random', 'random_p': 0.25}: id=0.052 near=0.053 far=0.056 exec=0.249 flops_frac=0.250
+{'gate_mode': 'random', 'random_p': 0.5}: id=0.102 near=0.055 far=0.049 exec=0.498 flops_frac=0.498
+{'gate_mode': 'random', 'random_p': 0.75}: id=0.331 near=0.049 far=0.063 exec=0.750 flops_frac=0.750
+{'gate_mode': 'fixed', 'fixed_mask': [True, True, True, True, True, True, True, False]}: id=0.491 near=0.067 far=0.068 exec=0.875 flops_frac=0.875
+{'gate_mode': 'fixed', 'fixed_mask': [True, True, True, True, True, True, False, False]}: id=0.296 near=0.047 far=0.046 exec=0.750 flops_frac=0.750
+{'gate_mode': 'fixed', 'fixed_mask': [True, True, True, True, True, False, False, False]}: id=0.076 near=0.080 far=0.067 exec=0.625 flops_frac=0.625
+{'gate_mode': 'fixed', 'fixed_mask': [True, True, True, True, False, False, False, False]}: id=0.065 near=0.078 far=0.071 exec=0.500 flops_frac=0.500
+{'gate_mode': 'full'}: id=0.949 near=0.021 far=0.020 exec=1.000 flops_frac=1.000
+{'gate_mode': 'random', 'random_p': 0.25}: id=0.068 near=0.056 far=0.056 exec=0.249 flops_frac=0.269
+{'gate_mode': 'random', 'random_p': 0.5}: id=0.108 near=0.063 far=0.061 exec=0.498 flops_frac=0.511
+{'gate_mode': 'random', 'random_p': 0.75}: id=0.316 near=0.061 far=0.060 exec=0.750 flops_frac=0.756
+{'gate_mode': 'fixed', 'fixed_mask': [True, True, True, True, True, True, True, False]}: id=0.518 near=0.081 far=0.081 exec=0.875 flops_frac=0.878
+{'gate_mode': 'fixed', 'fixed_mask': [True, True, True, True, True, True, False, False]}: id=0.253 near=0.058 far=0.055 exec=0.750 flops_frac=0.756
+{'gate_mode': 'fixed', 'fixed_mask': [True, True, True, True, True, False, False, False]}: id=0.072 near=0.075 far=0.063 exec=0.625 flops_frac=0.635
+{'gate_mode': 'fixed', 'fixed_mask': [True, True, True, True, False, False, False, False]}: id=0.060 near=0.073 far=0.060 exec=0.500 flops_frac=0.513
+{'gate_mode': 'hard', 'threshold': 0.3}: id=0.993 near=0.004 far=0.008 exec=0.876 flops_frac=0.876
+{'gate_mode': 'hard', 'threshold': 0.5}: id=0.965 near=0.070 far=0.068 exec=0.849 flops_frac=0.849
+{'gate_mode': 'hard', 'threshold': 0.7}: id=0.054 near=0.045 far=0.044 exec=0.580 flops_frac=0.580
+{'gate_mode': 'hard', 'threshold': 0.8}: id=0.048 near=0.060 far=0.052 exec=0.587 flops_frac=0.587
+{'gate_mode': 'hard', 'threshold': 0.9}: id=0.059 near=0.063 far=0.056 exec=0.403 flops_frac=0.403
+{'gate_mode': 'hard', 'threshold': 0.95}: id=0.000 near=0.000 far=0.000 exec=0.000 flops_frac=0.000
+{'gate_mode': 'soft'}: id=0.901 near=0.026 far=0.020 exec=1.000 flops_frac=1.000
+{'gate_mode': 'hard', 'threshold': 0.3}: id=0.964 near=0.012 far=0.009 exec=0.904 flops_frac=0.906
+{'gate_mode': 'hard', 'threshold': 0.5}: id=0.964 near=0.015 far=0.028 exec=0.799 flops_frac=0.805
+{'gate_mode': 'hard', 'threshold': 0.7}: id=0.070 near=0.066 far=0.068 exec=0.750 flops_frac=0.757
+{'gate_mode': 'hard', 'threshold': 0.8}: id=0.065 near=0.068 far=0.068 exec=0.628 flops_frac=0.638
+{'gate_mode': 'hard', 'threshold': 0.9}: id=0.067 near=0.064 far=0.062 exec=0.290 flops_frac=0.308
+{'gate_mode': 'hard', 'threshold': 0.95}: id=0.062 near=0.065 far=0.064 exec=0.000 flops_frac=0.026
+{'gate_mode': 'soft'}: id=0.922 near=0.026 far=0.011 exec=1.000 flops_frac=1.000
+{'gate_mode': 'hard', 'threshold': 0.3}: id=0.991 near=0.002 far=0.006 exec=0.880 flops_frac=0.881
+{'gate_mode': 'hard', 'threshold': 0.5}: id=0.982 near=0.024 far=0.029 exec=0.782 flops_frac=0.782
+{'gate_mode': 'hard', 'threshold': 0.7}: id=0.068 near=0.057 far=0.065 exec=0.279 flops_frac=0.279
+{'gate_mode': 'hard', 'threshold': 0.8}: id=0.065 near=0.056 far=0.064 exec=0.127 flops_frac=0.127
+{'gate_mode': 'hard', 'threshold': 0.9}: id=0.049 near=0.067 far=0.070 exec=0.511 flops_frac=0.511
+{'gate_mode': 'hard', 'threshold': 0.95}: id=0.061 near=0.058 far=0.061 exec=0.048 flops_frac=0.048
+{'gate_mode': 'soft'}: id=0.908 near=0.014 far=0.017 exec=1.000 flops_frac=1.000
+{'gate_mode': 'hard', 'threshold': 0.3}: id=0.961 near=0.012 far=0.011 exec=0.829 flops_frac=0.833
+{'gate_mode': 'hard', 'threshold': 0.5}: id=0.960 near=0.035 far=0.061 exec=0.694 flops_frac=0.702
+{'gate_mode': 'hard', 'threshold': 0.7}: id=0.060 near=0.069 far=0.062 exec=0.394 flops_frac=0.410
+{'gate_mode': 'hard', 'threshold': 0.8}: id=0.068 near=0.070 far=0.057 exec=0.373 flops_frac=0.389
+{'gate_mode': 'hard', 'threshold': 0.9}: id=0.055 near=0.065 far=0.061 exec=0.262 flops_frac=0.282
+{'gate_mode': 'hard', 'threshold': 0.95}: id=0.063 near=0.065 far=0.064 exec=0.001 flops_frac=0.027
+{'gate_mode': 'soft'}: id=0.894 near=0.023 far=0.019 exec=1.000 flops_frac=1.000
+{'gate_mode': 'hard', 'threshold': 0.3}: id=0.994 near=0.003 far=0.004 exec=1.000 flops_frac=1.000
+{'gate_mode': 'hard', 'threshold': 0.5}: id=0.992 near=0.059 far=0.073 exec=0.853 flops_frac=0.853
+{'gate_mode': 'hard', 'threshold': 0.7}: id=0.061 near=0.053 far=0.050 exec=0.716 flops_frac=0.716
+{'gate_mode': 'hard', 'threshold': 0.8}: id=0.057 near=0.053 far=0.050 exec=0.750 flops_frac=0.750
+{'gate_mode': 'hard', 'threshold': 0.9}: id=0.057 near=0.053 far=0.050 exec=0.750 flops_frac=0.750
+{'gate_mode': 'hard', 'threshold': 0.95}: id=0.060 near=0.067 far=0.070 exec=0.125 flops_frac=0.125
+{'gate_mode': 'soft'}: id=0.913 near=0.021 far=0.019 exec=1.000 flops_frac=1.000
+{'gate_mode': 'hard', 'threshold': 0.3}: id=0.968 near=0.011 far=0.012 exec=0.907 flops_frac=0.910
+{'gate_mode': 'hard', 'threshold': 0.5}: id=0.968 near=0.063 far=0.075 exec=0.853 flops_frac=0.857
+{'gate_mode': 'hard', 'threshold': 0.7}: id=0.072 near=0.062 far=0.069 exec=0.750 flops_frac=0.757
+{'gate_mode': 'hard', 'threshold': 0.8}: id=0.072 near=0.060 far=0.067 exec=0.721 flops_frac=0.728
+{'gate_mode': 'hard', 'threshold': 0.9}: id=0.072 near=0.063 far=0.064 exec=0.509 flops_frac=0.521
+{'gate_mode': 'hard', 'threshold': 0.95}: id=0.062 near=0.065 far=0.064 exec=0.000 flops_frac=0.026
+{'gate_mode': 'soft'}: id=0.915 near=0.029 far=0.019 exec=1.000 flops_frac=1.000

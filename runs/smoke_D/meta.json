@@ -1,0 +1,3 @@
+{
+  "init_from": "runs/smoke_C/ckpt.pt"
+}

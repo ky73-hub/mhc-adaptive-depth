@@ -1,0 +1,6 @@
+[W1207 16:22:32.644215130 HIPCachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 2097152 bytes (free: 0, total: 8573157376).
+device=cuda backend=rocm 7.1.52802 amp=True arch=standard gated=False params=6,348,544 (+routers 0)
+step=0 loss=4.335 acc=0.02344 exec_rate=1 lr=1e-06 elapsed_s=2.2
+[W1207 16:22:33.896245741 HIPCachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 33554432 bytes (free: 0, total: 8573157376).
+[W1207 16:22:33.922815487 HIPCachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 33554432 bytes (free: 0, total: 8573157376).
+step=50 loss=4.173 acc=0.007812 exec_rate=1 lr=5.1e-05 elapsed_s=20.9

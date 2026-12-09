@@ -1,0 +1,596 @@
+{
+  "ckpt": "runs_slots/B_standard_gated_s6_pen0.02/ckpt.pt",
+  "mode": "hard",
+  "config": {
+    "task": {
+      "format": "slots",
+      "num_entities": 16,
+      "num_links": 16,
+      "max_hops": 12,
+      "splits": {
+        "id": [
+          2,
+          5
+        ],
+        "near": [
+          6,
+          8
+        ],
+        "far": [
+          9,
+          12
+        ]
+      }
+    },
+    "model": {
+      "vocab_size": 23,
+      "max_seq_len": 32,
+      "d_model": 256,
+      "n_layers": 8,
+      "n_heads": 8,
+      "mlp_ratio": 4,
+      "dropout": 0.0,
+      "arch": "standard",
+      "n_streams": 4,
+      "sinkhorn_iters": 20,
+      "res_init_diag": 4.0,
+      "coeff_alpha_init": 0.01,
+      "skip_path": "mix",
+      "gated": true,
+      "router_bias_init": 3.0
+    },
+    "train": {
+      "stage": "router",
+      "steps": 5000,
+      "batch_size": 256,
+      "lr": 0.0003,
+      "min_lr_ratio": 0.1,
+      "warmup_steps": 500,
+      "weight_decay": 0.1,
+      "grad_clip": 1.0,
+      "amp": true,
+      "seed": 6,
+      "device": "auto",
+      "train_hops": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "aux_weight": 1.0,
+      "compute_penalty": 0.02,
+      "gate_mode": "ste",
+      "freeze_backbone": false,
+      "log_every": 50,
+      "eval_every": 1000,
+      "eval_examples_per_hop": 512,
+      "eval_seed": 1234
+    }
+  },
+  "init_from": "runs_slots/A_standard_s6/ckpt.pt",
+  "ckpt_step": 5000,
+  "eval": {
+    "hops": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "n": 1000,
+    "seed": 1234
+  },
+  "results": [
+    {
+      "per_hop": {
+        "2": {
+          "acc": 0.055,
+          "flops": 280082657.28,
+          "exec_frac": 0.688
+        },
+        "3": {
+          "acc": 0.07,
+          "flops": 277946019.84,
+          "exec_frac": 0.68275
+        },
+        "4": {
+          "acc": 0.058,
+          "flops": 278810849.28,
+          "exec_frac": 0.684875
+        },
+        "5": {
+          "acc": 0.057,
+          "flops": 276521594.88,
+          "exec_frac": 0.67925
+        },
+        "6": {
+          "acc": 0.056,
+          "flops": 279370444.8,
+          "exec_frac": 0.68625
+        },
+        "7": {
+          "acc": 0.045,
+          "flops": 278454743.04,
+          "exec_frac": 0.684
+        },
+        "8": {
+          "acc": 0.075,
+          "flops": 280337018.88,
+          "exec_frac": 0.688625
+        },
+        "9": {
+          "acc": 0.069,
+          "flops": 280286146.56,
+          "exec_frac": 0.6885
+        },
+        "10": {
+          "acc": 0.057,
+          "flops": 278658232.32,
+          "exec_frac": 0.6845
+        },
+        "11": {
+          "acc": 0.06,
+          "flops": 280591380.48,
+          "exec_frac": 0.68925
+        },
+        "12": {
+          "acc": 0.052,
+          "flops": 280337018.88,
+          "exec_frac": 0.688625
+        }
+      },
+      "splits": {
+        "id": 0.060000000000000005,
+        "near": 0.058666666666666666,
+        "far": 0.0595
+      },
+      "flops": 279217827.84,
+      "full_flops": 406990336.0,
+      "flops_frac": 0.6860551790595834,
+      "exec_frac": 0.685875,
+      "mean_gate_prob": 0.5265123180042613,
+      "layer_exec_freq": [
+        0.0,
+        1.0,
+        0.4869999885559082,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "seconds_per_1k": 0.2759142750001047,
+      "setting": {
+        "gate_mode": "hard",
+        "threshold": 0.3
+      }
+    },
+    {
+      "per_hop": {
+        "2": {
+          "acc": 0.071,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "3": {
+          "acc": 0.077,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "4": {
+          "acc": 0.056,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "5": {
+          "acc": 0.061,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "6": {
+          "acc": 0.082,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "7": {
+          "acc": 0.052,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "8": {
+          "acc": 0.068,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "9": {
+          "acc": 0.083,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "10": {
+          "acc": 0.078,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "11": {
+          "acc": 0.058,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "12": {
+          "acc": 0.062,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        }
+      },
+      "splits": {
+        "id": 0.06625,
+        "near": 0.06733333333333334,
+        "far": 0.07025
+      },
+      "flops": 203570688.0,
+      "full_flops": 406990336.0,
+      "flops_frac": 0.5001855572315113,
+      "exec_frac": 0.5,
+      "mean_gate_prob": 0.584985902266069,
+      "layer_exec_freq": [
+        0.0,
+        0.19472727179527283,
+        0.8052726984024048,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "seconds_per_1k": 0.12775211882333018,
+      "setting": {
+        "gate_mode": "hard",
+        "threshold": 0.5
+      }
+    },
+    {
+      "per_hop": {
+        "2": {
+          "acc": 0.068,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "3": {
+          "acc": 0.055,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "4": {
+          "acc": 0.055,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "5": {
+          "acc": 0.061,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "6": {
+          "acc": 0.082,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "7": {
+          "acc": 0.052,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "8": {
+          "acc": 0.068,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "9": {
+          "acc": 0.083,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "10": {
+          "acc": 0.078,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "11": {
+          "acc": 0.058,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "12": {
+          "acc": 0.062,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        }
+      },
+      "splits": {
+        "id": 0.05975,
+        "near": 0.06733333333333334,
+        "far": 0.07025
+      },
+      "flops": 203570688.0,
+      "full_flops": 406990336.0,
+      "flops_frac": 0.5001855572315113,
+      "exec_frac": 0.5,
+      "mean_gate_prob": 0.6009338933771307,
+      "layer_exec_freq": [
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "seconds_per_1k": 0.12755844127439725,
+      "setting": {
+        "gate_mode": "hard",
+        "threshold": 0.7
+      }
+    },
+    {
+      "per_hop": {
+        "2": {
+          "acc": 0.068,
+          "flops": 203418071.04,
+          "exec_frac": 0.499625
+        },
+        "3": {
+          "acc": 0.055,
+          "flops": 203519815.68,
+          "exec_frac": 0.499875
+        },
+        "4": {
+          "acc": 0.055,
+          "flops": 203519815.68,
+          "exec_frac": 0.499875
+        },
+        "5": {
+          "acc": 0.061,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        },
+        "6": {
+          "acc": 0.082,
+          "flops": 203468943.36,
+          "exec_frac": 0.49975
+        },
+        "7": {
+          "acc": 0.052,
+          "flops": 203468943.36,
+          "exec_frac": 0.49975
+        },
+        "8": {
+          "acc": 0.068,
+          "flops": 203468943.36,
+          "exec_frac": 0.49975
+        },
+        "9": {
+          "acc": 0.083,
+          "flops": 203519815.68,
+          "exec_frac": 0.499875
+        },
+        "10": {
+          "acc": 0.078,
+          "flops": 203519815.68,
+          "exec_frac": 0.499875
+        },
+        "11": {
+          "acc": 0.059,
+          "flops": 203418071.04,
+          "exec_frac": 0.499625
+        },
+        "12": {
+          "acc": 0.062,
+          "flops": 203570688.0,
+          "exec_frac": 0.5
+        }
+      },
+      "splits": {
+        "id": 0.05975,
+        "near": 0.06733333333333334,
+        "far": 0.07050000000000001
+      },
+      "flops": 203496691.89818183,
+      "full_flops": 406990336.0,
+      "flops_frac": 0.5000037443104837,
+      "exec_frac": 0.49981818181818183,
+      "mean_gate_prob": 0.6009338933771307,
+      "layer_exec_freq": [
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.9985454678535461
+      ],
+      "seconds_per_1k": 0.13046514718602834,
+      "setting": {
+        "gate_mode": "hard",
+        "threshold": 0.8
+      }
+    },
+    {
+      "per_hop": {
+        "2": {
+          "acc": 0.061,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "3": {
+          "acc": 0.057,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "4": {
+          "acc": 0.054,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "5": {
+          "acc": 0.067,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "6": {
+          "acc": 0.068,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "7": {
+          "acc": 0.073,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "8": {
+          "acc": 0.059,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "9": {
+          "acc": 0.061,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "10": {
+          "acc": 0.08,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "11": {
+          "acc": 0.075,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "12": {
+          "acc": 0.065,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        }
+      },
+      "splits": {
+        "id": 0.05975,
+        "near": 0.06666666666666667,
+        "far": 0.07025
+      },
+      "flops": 152698368.0,
+      "full_flops": 406990336.0,
+      "flops_frac": 0.37518917402500684,
+      "exec_frac": 0.375,
+      "mean_gate_prob": 0.6009338933771307,
+      "layer_exec_freq": [
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "seconds_per_1k": 0.09916835137251341,
+      "setting": {
+        "gate_mode": "hard",
+        "threshold": 0.9
+      }
+    },
+    {
+      "per_hop": {
+        "2": {
+          "acc": 0.061,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "3": {
+          "acc": 0.057,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "4": {
+          "acc": 0.054,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "5": {
+          "acc": 0.067,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "6": {
+          "acc": 0.068,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "7": {
+          "acc": 0.073,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "8": {
+          "acc": 0.059,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "9": {
+          "acc": 0.061,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "10": {
+          "acc": 0.08,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "11": {
+          "acc": 0.075,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        },
+        "12": {
+          "acc": 0.065,
+          "flops": 152698368.0,
+          "exec_frac": 0.375
+        }
+      },
+      "splits": {
+        "id": 0.05975,
+        "near": 0.06666666666666667,
+        "far": 0.07025
+      },
+      "flops": 152698368.0,
+      "full_flops": 406990336.0,
+      "flops_frac": 0.37518917402500684,
+      "exec_frac": 0.375,
+      "mean_gate_prob": 0.6009338933771307,
+      "layer_exec_freq": [
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "seconds_per_1k": 0.09899758436685344,
+      "setting": {
+        "gate_mode": "hard",
+        "threshold": 0.95
+      }
+    }
+  ]
+}
