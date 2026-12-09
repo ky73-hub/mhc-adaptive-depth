@@ -376,6 +376,10 @@ Seeds 0–4: +0.13 (4/5); seeds 5–9 alone: −0.06 ± 0.18 (3/5, one tie). Per
 routers still beat fixed/random skipping by far; block-usage pattern differs (mHC skips late blocks
 more, standard skips blocks 3–4 more) but total compute is the same. `docs/RESULTS.md` and
 `docs/figures/main/` are updated with 10 seeds.
+Compute is finished. The gitignored results, logs and run metadata (no checkpoints) are bundled
+in `~/mhc_results_2026-12-09.tar.gz` on the Ubuntu machine (7 MB); extract it in the repo root to
+rerun `analyze.py` and `scripts/make_figures.py` anywhere (checked). Checkpoints (`runs_slots/`, 5.9 GB)
+stay on the Ubuntu machine and are only needed for new evaluations.
 
 **Seeds 5–9 (user approved Tue ~21:50; started 21:54):** new A/C backbones plus unfrozen routers at
 0.05 → 0.1 → 0.02, then `scripts/routerfull_evals.sh`; one chain (logs `logs/seeds59_*.out`, per-job
