@@ -367,7 +367,14 @@ router-full references for all 30 checkpoints):** compute at full accuracy, pool
 B 0.74, D 0.61, B−D +0.13 ± 0.16, 4/5 seeds (p = 0.38; seed 1 goes the other way, 0.68 vs 0.72).
 Per penalty B−D: 0.05 +0.17 (5/5), 0.1 +0.05 (3/4; D_s1 collapsed), 0.02 +0.03 (2/5).
 Analysis: `results_slots/analysis/` (pooled) and `results_slots/analysis_pen*/`; figures
-`docs/figures/main/` (old penalty-0.05-only figures removed); write-up `docs/RESULTS.md`. GPU idle.
+`docs/figures/main/` (old penalty-0.05-only figures removed); write-up `docs/RESULTS.md`.
+
+**Seeds 5–9 (user approved Tue ~21:50; started 21:54):** new A/C backbones plus unfrozen routers at
+0.05 → 0.1 → 0.02, then `scripts/routerfull_evals.sh`; one chain (logs `logs/seeds59_*.out`, per-job
+logs `logs/seeds59/`). Expected to finish around Wed 13:00–14:00. Configs match seeds 0–4 except the
+seed. Seeds were added after seeing the 5-seed results: say so in the write-up and report the 5-seed
+and 10-seed numbers side by side. Afterwards rerun the pooled and per-penalty analysis and the figures
+(commands in `docs/RESULTS.md`).
 
 **Decided by the user on Tue 2026-12-08 (~17:30), revising the morning's backbone decision:**
 headline = the **unfrozen** router runs (`runs_slots/`, reference = `results_slots_routerfull/`);
