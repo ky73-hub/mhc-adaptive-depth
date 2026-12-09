@@ -111,12 +111,12 @@ def fig_acc(points, path):
         ax.set_xlabel("FLOP fraction of the full-compute backbone", color=TEXT, fontsize=10)
         style(ax)
     # key for the gray baselines (same in both panels)
-    axes[0].text(0.02, 0.97, "gray dashed: skip the last blocks (seed mean)\ngray dotted: random skipping (seed mean)",
-                 fontsize=8.5, color=TEXT2, va="top")
     axes[0].set_ylabel("accuracy, 2–5 hops (id)", color=TEXT, fontsize=10)
     fig.suptitle("Accuracy vs. inference compute: learned routers vs. skipping heuristics", x=0.02, ha="left",
                  fontsize=12, color=TEXT)
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.text(0.02, 0.905, "Gray, mean over seeds: dashed = skip the last blocks, dotted = skip blocks at random.",
+             fontsize=8.5, color=TEXT2, ha="left")
     fig.savefig(path, dpi=200, bbox_inches="tight")
     plt.close(fig)
 

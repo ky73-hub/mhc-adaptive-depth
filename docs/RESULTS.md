@@ -1,7 +1,6 @@
 # Results: does mHC make Transformers more robust to learned block skipping?
 
-COMP 640 project. Draft of Tue 2026-12-08 (penalty 0.1 and 0.02 runs for the headline still
-running). Everything here comes from `results_slots*/` and `runs_slots*/` and can be regenerated
+COMP 640 project. Results of Tue 2026-12-08: all runs finished (3 penalties x 5 seeds per router cell). Everything here comes from `results_slots*/` and `runs_slots*/` and can be regenerated
 with `analyze.py` and `scripts/make_figures.py` (commands at the end).
 
 ## Question and design
@@ -46,15 +45,26 @@ Reference: the router model's own accuracy with every block executed (`--mode fu
 comparison is not inflated by the extra backbone training during router fine-tuning. Runs whose
 full-compute accuracy fell more than 0.10 below the backbone count as collapsed and are excluded.
 
-**Result (penalty 0.05, 5 seeds):** B needs 0.82 of full compute on average, D 0.66; paired
-difference +0.17 ± 0.14, mHC lower on 5 of 5 seeds (sign test p = 0.06, the smallest possible with
-5 seeds). Fixed and random skipping need 1.00 (they never keep full accuracy) for both architectures.
-Figures: `docs/figures/unfrozen/iso_accuracy.png`, `acc_vs_flops_id.png`.
+**Result (all three penalties pooled, 5 seeds):** B needs 0.74 of full compute on average, D 0.61;
+paired difference +0.13 ± 0.16, mHC lower on 4 of 5 seeds (sign test p = 0.38). Fixed and random
+skipping need 1.00 (they never keep full accuracy) for both architectures. Figures:
+`docs/figures/main/iso_accuracy.png`, `acc_vs_flops_id.png`.
 
 | seed | 0 | 1 | 2 | 3 | 4 | mean |
 |---|---|---|---|---|---|---|
-| B (standard) | 0.75 | 0.84 | 0.81 | 0.90 | 0.81 | 0.82 |
-| D (mHC) | 0.73 | 0.72 | 0.64 | 0.52 | 0.67 | 0.66 |
+| B (standard) | 0.73 | 0.68 | 0.59 | 0.90 | 0.79 | 0.74 |
+| D (mHC) | 0.60 | 0.72 | 0.52 | 0.52 | 0.67 | 0.61 |
+
+Per penalty (each penalty's runs analyzed alone; mean over seeds):
+
+| penalty | B | D | B − D | mHC lower |
+|---|---|---|---|---|
+| 0.05 | 0.82 | 0.66 | +0.17 ± 0.14 | 5 of 5 (p = 0.06) |
+| 0.1 | 0.75 | 0.72 | +0.05 ± 0.14 | 3 of 4 (one D run collapsed) |
+| 0.02 | 0.88 | 0.86 | +0.03 ± 0.12 | 2 of 5 |
+
+The mean favours mHC at every penalty, but only penalty 0.05 is consistent across seeds; at a weak
+penalty (0.02) neither router skips much. The direction is stable, the size is not established.
 
 The fine-tuned backbones stay close to the originals at full compute (B 0.93–1.00, D 0.96–1.00 on
 2–5 hops).
@@ -73,9 +83,10 @@ The fine-tuned backbones stay close to the originals at full compute (B 0.93–1
   and mHC backbones reorganize to tolerate more skipping.
 - **Learned routing works, heuristics do not.** At ~70–80% of full compute the learned routers keep
   ~99% accuracy; skipping the last blocks or random blocks at the same compute gives 25–40%.
-- **Where the routers skip** (`layer_exec.png`): the standard router keeps the late blocks (5–8 at
-  86–100%) and skips in the middle; the mHC router keeps block 1 and skips the late blocks far more
-  (blocks 5–7 at 39–61%). The multi-stream residual seems to let later blocks be bypassed.
+- **Where the routers skip** (`layer_exec.png`, at each router's full-accuracy operating point): both
+  skip the middle blocks 3–4 most; the standard router keeps the late blocks (5–8 executed for about
+  77–89% of examples), while the mHC router always runs block 1 and skips the late blocks far more
+  (blocks 5–7 at about 39–58%). The multi-stream residual seems to let later blocks be bypassed.
 - **mHC learns this task more slowly** (`backbone_curves.png`): mean id accuracy at 20k steps is
   about 0.97 for A and 0.95 for C; C reaches 0.9 several thousand steps later. Seeds vary a lot (A_s3
   and C_s3 end at 0.86 and 0.89).
@@ -96,7 +107,8 @@ The fine-tuned backbones stay close to the originals at full compute (B 0.93–1
 - Compute at full accuracy was chosen as the headline after the first results, because the
   pre-registered matched-budget contrast interpolates across the routers' accuracy cliffs (each
   router is accurate down to one compute level, then falls to chance). The pre-registered contrast
-  points the same way (+0.10 at 75% compute, unfrozen, n=5) but is noisy.
+  points the same way (all penalties: +0.32, +0.05, +0.15, +0.02 at 60/70/80/90% compute, n=3–5)
+  but with standard deviations of 0.3–0.6, because it interpolates across the accuracy cliffs.
 - Sinkhorn with 20 iterations does not fully converge in layer 0: a few tokens get a mixing matrix
   with row sums off by up to 1.0 (mean 0.06); other layers are within 0.1.
 - Router fine-tuning also trains the backbone, so B and D are not the frozen A and C plus gates; the
@@ -109,7 +121,7 @@ The fine-tuned backbones stay close to the originals at full compute (B 0.93–1
 ```bash
 # headline (unfrozen routers; router-full evaluations give the reference)
 python -m mhc_adaptive_depth.analyze results_slots/*.json results_slots_routerfull/*.json --out results_slots/analysis --curve frontier
-python scripts/make_figures.py --results results_slots --glob "*pen0.05*" --extra results_slots/[AC]_s*.json results_slots_routerfull/*.json --runs runs_slots --out docs/figures/unfrozen
+python scripts/make_figures.py --results results_slots --glob "*pen0.*" --extra results_slots/[AC]_s*.json results_slots_routerfull/*.json --runs runs_slots --out docs/figures/main
 # frozen-backbone control
 python -m mhc_adaptive_depth.analyze results_slots_frozen/*.json --out results_slots_frozen/analysis --curve frontier
 ```
