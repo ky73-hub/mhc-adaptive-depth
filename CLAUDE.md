@@ -48,7 +48,11 @@ paired by seed (> 0 means mHC loses less).
   H_post, H_res, Sinkhorn, stream mixing) runs in fp32 under autocast via `model._fp32`.
   Only the block transform F runs in fp16 under autocast.
 - **Outputs**: runs go to `runs/<name>/` (`config.json`, `log.jsonl`, `ckpt.pt`), evaluation JSON
-  and analysis to `results/`. Both are gitignored, as are `*.pt` files. Never commit them.
+  and analysis to `results/`. Checkpoints (`*.pt`) are never committed. Exception decided by the user
+  on 2026-12-09: the final sweep's results (`results_slots*/`), `logs/` and run metadata
+  (`log.jsonl`, `config.json`, `meta.json` under `runs*/`) are committed so the slides can be made on
+  another machine (see `.gitignore`). The repo is public: keep absolute home paths out of committed
+  files (`analyze.py` writes repo-relative paths).
 - **Changes that need the user's approval first** (write a proposal instead of editing): anything
   that changes what the 2x2 comparison measures, i.e. the task design (hop encoding, splits), the
   model math (gate formulas, mHC parameterization, router input) or the FLOP accounting.

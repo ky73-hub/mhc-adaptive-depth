@@ -3,11 +3,21 @@ __pycache__/
 *.egg-info/
 .venv/
 .pytest_cache/
-runs/
-runs_*/
-logs/
-results/
 *.pt
 .ipynb_checkpoints/
 .vscode/
+
+# Final results, logs and run metadata are committed (user decision 2026-12-09) so the slides can be
+# made on another machine. Checkpoints (*.pt) are never committed.
+results/
 results_*/
+!results_slots/
+!results_slots_routerfull/
+!results_slots_frozen/
+results_slots/analysis_frontier/
+results_slots/analysis_iso_pen0.05/
+runs*/**
+!runs*/**/
+!runs*/**/log.jsonl
+!runs*/**/config.json
+!runs*/**/meta.json

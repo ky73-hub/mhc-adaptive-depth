@@ -79,8 +79,10 @@ class Point:
 
 
 def norm_path(p: str | None) -> str | None:
-    """Relative checkpoint paths are taken relative to the current directory (run from the repo root)."""
-    return None if p is None else os.path.normpath(os.path.abspath(p))
+    """Canonical checkpoint path, relative to the current directory (run from the repo root).
+
+    Relative so that the written CSVs do not contain the machine's home directory."""
+    return None if p is None else os.path.relpath(os.path.abspath(p))
 
 
 def _setting_label(s: dict) -> str:
